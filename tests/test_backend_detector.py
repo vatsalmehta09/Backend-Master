@@ -79,11 +79,11 @@ class TestBackendDetector(unittest.TestCase):
             payload = json.loads(res.stdout)
             skills = set(payload["recommended_skills"])
             for expected in (
-                "hono",
+                "hono-typescript",
                 "drizzle-orm-patterns",
                 "bullmq-specialist",
                 "stripe-best-practices",
-                "trpc-type-safety",
+                "trpc",
                 "mcp-developer",
                 "fastapi-expert",
                 "django-celery",

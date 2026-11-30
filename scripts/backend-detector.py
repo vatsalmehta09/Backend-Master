@@ -109,12 +109,12 @@ IGNORE_DIRS = {
 SCAN_EXTENSIONS = {".py", ".js", ".ts", ".go", ".sql", ".rb", ".php", ".java", ".cs"}
 
 JS_DEP_TO_SKILL = {
-    "hono": ("Hono", "hono"),
+    "hono": ("Hono", "hono-typescript"),
     "fastify": ("Fastify", "fastify-best-practices"),
     "@nestjs/core": ("NestJS", "nestjs-expert"),
     "express": ("Express", "nodejs-backend-patterns"),
     "micro": ("Micro", "micro"),
-    "@trpc/server": ("tRPC", "trpc-type-safety"),
+    "@trpc/server": ("tRPC", "trpc"),
     "drizzle-orm": ("Drizzle ORM", "drizzle-orm-patterns"),
     "prisma": ("Prisma", "prisma-postgres-setup"),
     "@prisma/client": ("Prisma", "prisma-postgres-setup"),

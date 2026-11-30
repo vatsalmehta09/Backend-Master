@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "version": "1.0.0",
-  "last_checked": "2026-10-15T14:05:00Z",
-  "total_managed_skills": 73,
+  "version": "2.0.0",
+  "last_checked": "2026-11-30T16:55:00Z",
+  "total_managed_skills": 79,
   "sources": {
     "Jeffallan/claude-skills": {
       "repo": "https://github.com/Jeffallan/claude-skills.git",
@@ -29,6 +29,7 @@
         "laravel-specialist",
         "php-pro",
         "rag-architect",
+        "mcp-developer",
         "devops-engineer",
         "cloud-architect",
         "test-master",
@@ -43,7 +44,8 @@
       "tracked_commit": "b92f181b3b748d1abbc2afd94af6aa7d8c8fca29",
       "skills": [
         "docker-patterns",
-        "redis-patterns"
+        "redis-patterns",
+        "django-celery"
       ]
     },
     "grafana/skills": {
@@ -67,7 +69,9 @@
       "skills": [
         "kafka-development",
         "rabbitmq-development",
-        "flask-python"
+        "flask-python",
+        "hono-typescript",
+        "trpc"
       ]
     },
     "wshobson/agents": {
@@ -75,7 +79,8 @@
       "tracked_commit": "46891e7e60da0e52baf1050b7b6391b64e84c6d9",
       "skills": [
         "database-migration",
-        "nodejs-backend-patterns"
+        "nodejs-backend-patterns",
+        "auth-implementation-patterns"
       ]
     },
     "mcollina/skills": {
@@ -163,12 +168,32 @@
         "temporal-serverless"
       ]
     },
-    "zoom/skills": {
-      "repo": "https://github.com/zoom/skills.git",
-      "tracked_commit": "37140d66c75b43a672a948d3d6f2d3f796da9efb",
+    "giuseppe-trisciuoglio/developer-kit": {
+      "repo": "https://github.com/giuseppe-trisciuoglio/developer-kit.git",
+      "tracked_commit": "HEAD",
       "skills": [
-        "rest-api",
-        "websockets"
+        "drizzle-orm-patterns"
+      ]
+    },
+    "prisma/skills": {
+      "repo": "https://github.com/prisma/skills.git",
+      "tracked_commit": "HEAD",
+      "skills": [
+        "prisma-postgres-setup"
+      ]
+    },
+    "sickn33/agentic-awesome-skills": {
+      "repo": "https://github.com/sickn33/agentic-awesome-skills.git",
+      "tracked_commit": "HEAD",
+      "skills": [
+        "bullmq-specialist"
+      ]
+    },
+    "stripe/ai": {
+      "repo": "https://github.com/stripe/ai.git",
+      "tracked_commit": "HEAD",
+      "skills": [
+        "stripe-best-practices"
       ]
     },
     "anthropics/skills": {
@@ -184,7 +209,6 @@
         "observability-and-instrumentation",
         "performance-optimization",
         "auth",
-        "oauth",
         "security-and-hardening",
         "security-audit",
         "security-diff-scan",
