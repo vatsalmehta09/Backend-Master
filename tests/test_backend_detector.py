@@ -204,11 +204,29 @@ class TestBackendDetector(unittest.TestCase):
             (Path(tmp) / "go.mod").write_text("module example.com/svc\n", encoding="utf-8")
             (Path(tmp) / "Cargo.toml").write_text("[package]\nname='svc'\n", encoding="utf-8")
             (Path(tmp) / "Dockerfile").write_text("FROM alpine:3.20\n", encoding="utf-8")
+            (Path(tmp) / "mix.exs").write_text("defmodule App.MixProject do\nend\n", encoding="utf-8")
+            (Path(tmp) / "deno.json").write_text("{}\n", encoding="utf-8")
             res = self.run_detector(str(tmp), "--detect-stack", "--json")
             self.assertEqual(res.returncode, 0)
             payload = json.loads(res.stdout)
-            self.assertEqual(set(payload["languages"]), {"Docker", "Go", "Rust"})
+            self.assertEqual(set(payload["languages"]), {"Deno", "Docker", "Elixir", "Go", "Rust"})
             self.assertTrue({"golang-pro", "rust-engineer", "docker-patterns"}.issubset(payload["recommended_skills"]))
+
+    def test_detect_stack_monorepo_and_malformed_json_warning(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            api_dir = Path(tmp) / "services" / "api"
+            api_dir.mkdir(parents=True)
+            (api_dir / "package.json").write_text(json.dumps({"dependencies": {"hono": "^4.0.0"}}), encoding="utf-8")
+            (Path(tmp) / "package.json").write_text("{invalid json", encoding="utf-8")
+            res = self.run_detector(str(tmp), "--detect-stack", "--json")
+            self.assertEqual(res.returncode, 0)
+            self.assertIn("Warning: could not parse", res.stderr)
+            payload = json.loads(res.stdout)
+            self.assertIn("hono-typescript", payload["recommended_skills"])
+
+    def test_detector_clean_on_own_scripts_directory(self):
+        res = self.run_detector(str(REPO_ROOT / "scripts"), "--json")
+        self.assertEqual(res.returncode, 0, msg=res.stdout)
 
     def test_missing_target_exits_nonzero(self):
         res = self.run_detector("nonexistent_dir_12345")

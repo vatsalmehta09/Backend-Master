@@ -265,17 +265,18 @@ def scan_file(file_path: Path) -> List[Violation]:
     return violations
 
 
-def detect_stack(target_path: Path) -> Dict[str, Any]:
-    """Inspect manifests in target_path and map detected dependencies to curated sub-skills."""
-    root = target_path if target_path.is_dir() else target_path.parent
-    languages: Set[str] = set()
-    frameworks: Set[str] = set()
-    skills: Set[str] = set()
-    manifests: List[str] = []
-
-    pkg_json = root / "package.json"
+def _scan_manifest_dir(
+    manifest_dir: Path,
+    manifests: List[str],
+    languages: Set[str],
+    frameworks: Set[str],
+    skills: Set[str],
+    prefix: str = "",
+) -> None:
+    """Inspect manifests inside a single directory (root or monorepo subdir)."""
+    pkg_json = manifest_dir / "package.json"
     if pkg_json.exists():
-        manifests.append("package.json")
+        manifests.append(f"{prefix}package.json")
         languages.add("Node.js/TypeScript")
         try:
             data = json.loads(pkg_json.read_text(encoding="utf-8", errors="ignore"))
@@ -287,13 +288,13 @@ def detect_stack(target_path: Path) -> Dict[str, Any]:
                 if dep in deps:
                     frameworks.add(fw)
                     skills.add(skill)
-        except (OSError, json.JSONDecodeError):
-            pass
+        except (OSError, json.JSONDecodeError) as exc:
+            print(f"Warning: could not parse {pkg_json}: {exc}", file=sys.stderr)
 
     for py_manifest in ("requirements.txt", "pyproject.toml"):
-        py_path = root / py_manifest
+        py_path = manifest_dir / py_manifest
         if py_path.exists():
-            manifests.append(py_manifest)
+            manifests.append(f"{prefix}{py_manifest}")
             languages.add("Python")
             text = py_path.read_text(encoding="utf-8", errors="ignore").lower()
             skills.add("python-pro")
@@ -311,17 +312,50 @@ def detect_stack(target_path: Path) -> Dict[str, Any]:
         "composer.json": ("PHP", "laravel-specialist"),
         "Gemfile": ("Ruby", "rails-expert"),
         "Dockerfile": ("Docker", "docker-patterns"),
+        "mix.exs": ("Elixir", None),
+        "deno.json": ("Deno", None),
+        "deno.jsonc": ("Deno", None),
+        "bun.lock": ("Bun", None),
+        "bun.lockb": ("Bun", None),
+        "Package.swift": ("Swift", None),
+        "build.sbt": ("Scala", None),
+        "CMakeLists.txt": ("C++", None),
     }
     for fname, (lang, skill) in manifest_map.items():
-        if (root / fname).exists():
-            manifests.append(fname)
+        if (manifest_dir / fname).exists():
+            manifests.append(f"{prefix}{fname}")
             languages.add(lang)
-            skills.add(skill)
+            if skill:
+                skills.add(skill)
 
-    if list(root.glob("*.csproj")):
-        manifests.append("*.csproj")
+    if list(manifest_dir.glob("*.csproj")):
+        manifests.append(f"{prefix}*.csproj")
         languages.add("C#/.NET")
         skills.add("csharp-developer")
+
+
+def detect_stack(target_path: Path) -> Dict[str, Any]:
+    """Inspect manifests in target_path (and up to 2 levels of monorepo subdirs)."""
+    root = target_path if target_path.is_dir() else target_path.parent
+    languages: Set[str] = set()
+    frameworks: Set[str] = set()
+    skills: Set[str] = set()
+    manifests: List[str] = []
+
+    _scan_manifest_dir(root, manifests, languages, frameworks, skills)
+    for child in sorted(root.iterdir(), key=lambda p: p.name):
+        if child.is_dir() and child.name not in IGNORE_DIRS and not child.name.startswith("."):
+            _scan_manifest_dir(child, manifests, languages, frameworks, skills, prefix=f"{child.name}/")
+            for grandchild in sorted(child.iterdir(), key=lambda p: p.name):
+                if grandchild.is_dir() and grandchild.name not in IGNORE_DIRS and not grandchild.name.startswith("."):
+                    _scan_manifest_dir(
+                        grandchild,
+                        manifests,
+                        languages,
+                        frameworks,
+                        skills,
+                        prefix=f"{child.name}/{grandchild.name}/",
+                    )
 
     return {
         "target": str(root),

@@ -11,7 +11,7 @@ Self-contained supervisor for end-to-end backend engineering (Windows, macOS, Li
 
 Prefix every backend turn with ONE accurate banner (`Loaded:` lists ONLY `skills/<name>/SKILL.md` files actually read in this session):
 ```text
-⚡ [backend-master: <AUTO → cmd | ACTIVE>] [mode: lite|full|ultra] Loaded: [<skill-1>, <skill-2>]
+⚡ [backend-master: <AUTO → cmd | ACTIVE>] [mode: lite|full|ultra] Loaded: [skills/<name>/SKILL.md]
 ```
 - **`lite` (`/backend-master lite`):** Rapid fixes & single-file edits. Read-only inspect → 1-line confirmation gate (*"Proposed fix: X in Y. Proceed?"*) → implement + verify.
 - **`full` (`/backend-master full` — Default):** Production engineering. Read-only explore → Bounded design OR Architectural 2–3 trade-offs → Hard Stop → TDD + 3-Lens Audit + Pre-Completion Gate.
@@ -31,7 +31,7 @@ Prefix every backend turn with ONE accurate banner (`Loaded:` lists ONLY `skills
 ## 3. Hard-Gated 3-Phase Workflow
 
 ### Phase 1: Context Exploration & Routing (Read-Only)
-1. Check `BACKEND.md` if present; otherwise run `python scripts/backend-detector.py . --detect-stack --json` (fallback: inspect manifests) before asserting stack facts.
+1. Check `BACKEND.md` if present; otherwise run `python scripts/backend-detector.py . --detect-stack --json` (fallback: inspect manifests) before asserting stack facts. If a named file/endpoint isn't found in CWD, ask for its path or logs instead of guessing.
 2. Classify scope: **Spike** (2–3 sentence probe plan) | **Bounded** (existing flow → short in-chat design) | **Architectural** (new subsystem/breaking contract → 2–3 approaches with trade-offs + recommendation).
 3. Read **≤ 3** domain sub-skills from `skills/<name>/SKILL.md` via the Routing Table below (`skills/test-master/SKILL.md` for Phase 3 TDD does not count against domain selection).
 
@@ -54,12 +54,13 @@ Prefix every backend turn with ONE accurate banner (`Loaded:` lists ONLY `skills
   3. Score findings `0–100`; report **only confidence ≥ 80**, grouped **Critical** vs **Important** with `file:line` and concrete fix, then ask: *fix now, fix later, or proceed?*
 - **Pre-Completion Verification Gate:** Before claiming done, run and report actual output for: (1) relevant tests, (2) linter/typecheck if configured, (3) `python scripts/backend-detector.py <changed_paths>`, and (4) contract/env/DDL safety (OpenAPI/DTOs match schema, new env vars in `.env.example`, DDL is expand-and-contract).
 
-## 4. Task → Sub-Skill Routing Table (`skills/<name>/SKILL.md`)
+## 4. Task → Primary Sub-Skill Routing Table (`skills/<name>/SKILL.md`; full 79-skill index in `REFERENCES.md`)
 
 | Intent / Stack | Read `skills/<name>/SKILL.md` (≤ 3) |
 |---|---|
 | Architecture & Services | `clean-ddd-hexagonal`, `backend-patterns`, `architecture-patterns`, `microservices-architect` |
 | REST, GraphQL, gRPC, WS, RPC | `api-and-interface-design`, `api-designer`, `graphql-architect`, `public-grpc-api-design`, `websocket-engineer`, `trpc` |
+| Profiling & Slow Queries | `database-optimizer`, `postgres-pro`, `performance-optimization`, `mongodb-query-optimizer` |
 | Python | `python-pro`, `fastapi-expert`, `django-expert`, `flask-python`, `managing-python-dependencies` |
 | Node.js / TS / Edge | `nodejs-backend-patterns`, `hono-typescript`, `fastify-best-practices`, `nestjs-expert`, `micro` |
 | Go / Rust / JVM / .NET / Ruby / PHP | `golang-pro`, `rust-engineer`, `spring-boot-engineer`, `csharp-developer`, `rails-expert`, `laravel-specialist`, `php-pro` |
