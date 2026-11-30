@@ -85,6 +85,13 @@ Inspired by `feature-dev`'s quality review model, `/backend-master audit [target
 - **Only report findings with confidence ≥ 80** to eliminate false-positive noise.
 - Group findings into **Critical** vs. **Important**, citing exact `file:line`, reason, and concrete fix, then ask the user: *fix now, fix later, or proceed as-is?*
 
+### 3.4 `AUTO` Intent-to-Command Router (`/backend-master auto` & Default Behavior)
+- **Trigger:** Default behavior whenever `/backend-master <freeform text>` or `/backend-master auto <text>` is used without an explicit sub-command (or when `backend-master` auto-activates on a natural-language backend request).
+- **Behavior:**
+  1. **Intent Classification:** Parse the user's wording to select the single best matching command from the palette (e.g., *"why is this endpoint slow?"* → `profile`, *"what backend do I need here?"* → `analyze`, *"check for security holes"* → `audit`, *"add a queue/worker"* → `integrate`, *"make a new endpoint"* → `api`/`scaffold`).
+  2. **Transparent Banner:** Announce the resolved command in the single-line status banner (`⚡ [backend-master: AUTO → <command>] [mode: full] Loaded: [<skills>]`) so the user always sees what was chosen and can override if needed.
+  3. **Seamless Continuation:** Immediately continue executing that command's workflow (loading its `≤ 3` sub-skills, following Phase 1 → Phase 2 Gate → Phase 3). If the wording implies a sequence (e.g., *"check what's wrong and fix it"*), chain the commands cleanly (`analyze` / `audit` → targeted fix).
+
 ---
 
 ## 4. Curated Sub-Skill Expansion & Detector Sync
