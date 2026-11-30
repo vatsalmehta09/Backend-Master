@@ -1,0 +1,47 @@
+name: Update README Daily
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Update README date and push if changed
+        run: |
+          today="$(TZ=Asia/Kolkata date +%Y-%m-%d)"
+          python3 - "$today" <<'EOF'
+          import re, sys
+          from pathlib import Path
+
+          today = sys.argv[1]
+          path = Path("README.md")
+          text = path.read_text(encoding="utf-8")
+          target = f"Last updated: {today}"
+
+          if re.search(r"^Last updated: \d{4}-\d{2}-\d{2}$", text, re.MULTILINE):
+              updated = re.sub(r"^Last updated: \d{4}-\d{2}-\d{2}$", target, text, count=1, flags=re.MULTILINE)
+          else:
+              updated = text.rstrip("\n") + f"\n\n{target}\n"
+
+          if updated != text:
+              path.write_text(updated, encoding="utf-8")
+          EOF
+
+          if git diff --quiet -- README.md; then
+            echo "README.md is already up to date (${today})."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "docs: update README date (${today})"
+          git push origin HEAD:main
