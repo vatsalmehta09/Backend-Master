@@ -1,6 +1,6 @@
-# 📦 Curated Sub-Skills Catalog (73 Sub-Skills)
+# 📦 Curated Sub-Skills Catalog (79 Sub-Skills)
 
-This directory contains complete standalone replicas of all **73 curated backend sub-skills** tracked and orchestrated by `backend-master`.
+This directory contains complete standalone replicas of all **79 curated backend sub-skills** tracked and orchestrated by `backend-master`.
 
 ---
 
@@ -17,10 +17,9 @@ This directory contains complete standalone replicas of all **73 curated backend
 |---|---|---|
 | [`api-and-interface-design`](api-and-interface-design) | Contract-First API Design, Idempotency Keys, Cursor Pagination | `anthropics/skills` |
 | [`api-designer`](api-designer) | OpenAPI / Swagger 3.1 Specs, REST Resource Modeling | `Jeffallan/claude-skills` |
-| [`rest-api`](rest-api) | HTTP Method Semantics, Status Codes, RESTful Best Practices | `zoom/skills` |
 | [`graphql-architect`](graphql-architect) | Apollo Federation 2.5+, DataLoader, Schema Stitching, Subscriptions | `Jeffallan/claude-skills` |
+| [`trpc`](trpc) | End-to-End Type-Safe RPC Routers, Input Validation, Middleware | `mindrally/skills` |
 | [`websocket-engineer`](websocket-engineer) | Real-Time Bidirectional WebSockets, Redis Pub/Sub, Room Management | `Jeffallan/claude-skills` |
-| [`websockets`](websockets) | WebSocket Connection Lifecycle, Heartbeats, Reconnection | `zoom/skills` |
 | [`public-grpc-api-design`](public-grpc-api-design) | Protobuf IDL, Streaming RPCs, gRPC Status Errors (`google.rpc.Status`) | `samber/developer-platform-skills` |
 | [`webhook-platform-design`](webhook-platform-design) | HMAC-SHA256 Signatures, Retry Backoff with Jitter, Replay Protection | `samber/developer-platform-skills` |
 
@@ -29,6 +28,8 @@ This directory contains complete standalone replicas of all **73 curated backend
 |---|---|---|
 | [`sql-pro`](sql-pro) | Relational Modeling, 3NF Normalization, Complex Joins, Composite Indexes | `Jeffallan/claude-skills` |
 | [`postgres-pro`](postgres-pro) | Postgres JSONB, Partial Indexes, Advisory Locks, Partitioning | `Jeffallan/claude-skills` |
+| [`drizzle-orm-patterns`](drizzle-orm-patterns) | Type-Safe Drizzle Schemas, Relations, Transactions, Migrations | `giuseppe-trisciuoglio/developer-kit` |
+| [`prisma-postgres-setup`](prisma-postgres-setup) | Prisma Client, Postgres Provisioning, Schema & Migrations | `prisma/skills` |
 | [`database-optimizer`](database-optimizer) | `EXPLAIN ANALYZE`, Slow Query Elimination, Connection Pool Sizing | `Jeffallan/claude-skills` |
 | [`database-migration`](database-migration) | Zero-Downtime Expand-and-Contract Migrations, Non-Blocking DDL | `wshobson/agents` |
 | [`redis-patterns`](redis-patterns) | Cache-Aside, Write-Through, Redlock Distributed Locking, Expirations | `affaan-m/ecc` |
@@ -49,6 +50,7 @@ This directory contains complete standalone replicas of all **73 curated backend
 | [`flask-python`](flask-python) | Flask Application Factories, Blueprints, Teardown Contexts | `mindrally/skills` |
 | [`managing-python-dependencies`](managing-python-dependencies) | Poetry, uv, pip-tools, Virtualenv Isolation | `anthropics/skills` |
 | [`nodejs-backend-patterns`](nodejs-backend-patterns) | Express/Fastify Controllers, Services, Repositories, JWT Auth | `wshobson/agents` |
+| [`hono-typescript`](hono-typescript) | Hono TypeScript Routing, Middleware, Edge/Bun/Node APIs | `mindrally/skills` |
 | [`fastify-best-practices`](fastify-best-practices) | Fastify High-Throughput Plugins, Encapsulation, Hooks | `mcollina/skills` |
 | [`nestjs-expert`](nestjs-expert) | NestJS Modular Architecture, Guards, Interceptors, TypeORM | `Jeffallan/claude-skills` |
 | [`micro`](micro) | Lightweight Asynchronous HTTP Microservices | `vercel/micro` |
@@ -63,6 +65,8 @@ This directory contains complete standalone replicas of all **73 curated backend
 ## 5. Distributed Workflows, Message Brokers & Event Streaming
 | Skill | Capabilities | Upstream Source |
 |---|---|---|
+| [`bullmq-specialist`](bullmq-specialist) | Redis-Backed BullMQ Queues, Retries, Rate Limits, Workers | `sickn33/agentic-awesome-skills` |
+| [`django-celery`](django-celery) | Python/Django Celery Distributed Tasks, Retries, Dead-Letter Routing | `affaan-m/ecc` |
 | [`temporal-developer`](temporal-developer) | Deterministic Workflows, Activities, Retries, Sagas | `temporalio/skill-temporal-developer` |
 | [`temporal-cloud-setup`](temporal-cloud-setup) | Temporal Cloud Authentication, Namespaces, mTLS | `temporalio/skill-temporal-developer` |
 | [`temporal-ops`](temporal-ops) | Temporal Cluster Operations, Worker Tuning, History Limits | `temporalio/skill-temporal-developer` |
@@ -70,8 +74,10 @@ This directory contains complete standalone replicas of all **73 curated backend
 | [`kafka-development`](kafka-development) | Topic Partitioning, Consumer Groups, Schema Registry | `mindrally/skills` |
 | [`rabbitmq-development`](rabbitmq-development) | Exchanges (Direct/Topic/Fanout), Dead-Letter Queues (DLX), Acks | `mindrally/skills` |
 | [`vercel-queues`](vercel-queues) | Async Message Delivery, Background Worker Retries | `vercel-labs/agent-skills` |
+| [`mcp-developer`](mcp-developer) | Production MCP Servers, Tools, Resources, Transports | `Jeffallan/claude-skills` |
 | [`rag-architect`](rag-architect) | Vector Storage (pgvector, Pinecone), Hybrid RAG | `Jeffallan/claude-skills` |
 | [`ai-gateway`](ai-gateway) | Multi-Provider Model Routing, Fallback, SSE Streaming, Cost Tracking | `vercel-labs/agent-skills` |
+| [`stripe-best-practices`](stripe-best-practices) | Idempotent Payments, Subscriptions, Webhook Verification | `stripe/ai` |
 
 ## 6. Containerization, Cloud Infrastructure & SRE
 | Skill | Capabilities | Upstream Source |
@@ -100,8 +106,8 @@ This directory contains complete standalone replicas of all **73 curated backend
 ## 8. Defense-in-Depth Security, Auth & Hardening
 | Skill | Capabilities | Upstream Source |
 |---|---|---|
-| [`auth`](auth) | Password Hashing (Argon2id), Session Security | `anthropics/skills` |
-| [`oauth`](oauth) | OAuth 2.0, OpenID Connect (OIDC), JWT Token Rotation | `anthropics/skills` |
+| [`auth-implementation-patterns`](auth-implementation-patterns) | JWT, OAuth 2.0, OIDC, RBAC, Sessions & Refresh Rotation | `wshobson/agents` |
+| [`auth`](auth) | Next.js Auth Middleware & Marketplace Providers (Clerk/Descope/Auth0) | `anthropics/skills` |
 | [`security-and-hardening`](security-and-hardening) | Defense-in-Depth, Input Sanitization, CSRF/CORS | `anthropics/skills` |
 | [`security-audit`](security-audit) | Static Code Security Auditing, Dependency Vulnerabilities | `anthropics/skills` |
 | [`security-diff-scan`](security-diff-scan) | PR & Commit Diff Vulnerability Scanning | `anthropics/skills` |

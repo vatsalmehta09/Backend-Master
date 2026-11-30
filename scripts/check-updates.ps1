@@ -35,7 +35,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $skillsDir = Join-Path $repoRoot "skills"
 $lockFile = Join-Path $repoRoot "upstream-lock.json"
-$localSkillsBase = Join-Path $HOME ".agents\skills"
+$localSkillsBase = Join-Path $HOME (Join-Path ".agents" "skills")
 
 if (-not (Test-Path $lockFile)) {
     Write-Error "Lockfile not found at: $lockFile"

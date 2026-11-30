@@ -30,7 +30,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $skillsTargetDir = Join-Path $repoRoot "skills"
 $lockFile = Join-Path $repoRoot "upstream-lock.json"
-$localSkillsBase = Join-Path $HOME ".agents\skills"
+$localSkillsBase = Join-Path $HOME (Join-Path ".agents" "skills")
 
 if (-not (Test-Path $lockFile)) {
     throw "upstream-lock.json not found at: $lockFile"
@@ -122,8 +122,8 @@ Write-Host ""
 
 if ($DeployLocal) {
     $deployTargets = @(
-        (Join-Path $HOME ".gemini\config\skills\backend-master"),
-        (Join-Path $HOME ".agents\skills\backend-master")
+        (Join-Path $HOME (Join-Path ".gemini" (Join-Path "config" (Join-Path "skills" "backend-master")))),
+        (Join-Path $HOME (Join-Path ".agents" (Join-Path "skills" "backend-master")))
     )
     foreach ($target in $deployTargets) {
         if ($DryRun) {

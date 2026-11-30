@@ -9,12 +9,12 @@
 
 <p align="center">
   <a href="https://github.com/vatsalmehta09/Backend-Master/actions"><img src="https://img.shields.io/badge/CI%2FCD-passing-brightgreen?style=flat-square" alt="CI/CD Status"></a>
-  <a href="skills/"><img src="https://img.shields.io/badge/managed__skills-73-blue?style=flat-square" alt="Managed Skills"></a>
+  <a href="skills/"><img src="https://img.shields.io/badge/managed__skills-79-blue?style=flat-square" alt="Managed Skills"></a>
   <a href="#-the-7-backend-anti-patterns-zero-ai-backend-slop"><img src="https://img.shields.io/badge/anti--patterns-7%20enforced-red?style=flat-square" alt="Anti-Patterns Enforced"></a>
   <a href="#-supported-languages--dynamic-polyglot-execution"><img src="https://img.shields.io/badge/languages-8%20curated%20%2B%20dynamic-blueviolet?style=flat-square" alt="Languages"></a>
   <a href="docs/decisions/"><img src="https://img.shields.io/badge/ADRs-10%20Accepted-informational?style=flat-square" alt="ADRs"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License"></a>
-  <img src="https://img.shields.io/badge/discipline-Ponytail%20YAGNI-ff69b4?style=flat-square" alt="Ponytail Discipline">
+  <img src="https://img.shields.io/badge/discipline-YAGNI%20%2B%20TDD-ff69b4?style=flat-square" alt="YAGNI + TDD Discipline">
 </p>
 
 ---
@@ -37,10 +37,10 @@ When AI coding agents (Claude Code, Cursor, Codex, Gemini CLI) write backend cod
 
 **`Backend-Master`** is the single universal orchestrator that eliminates this hassle:
 
-1. **Zero-Hassle Transparent Proxy**: You never need to search for, remember, or manually load dozens of specialized skills. Speak in plain English, and the orchestrator automatically detects your tech stack and injects the top 1 to 3 domain specialists on the fly.
-2. **Durable Truth (`BACKEND.md`)**: Runs `/backend-master init` to record your databases, connection pool limits, migration paths, and auth patterns once—eliminating context drift across long conversations.
-3. **Hard-Gated Plan-Then-Execute**: Enforces a strict 3-phase discipline (Explore $\rightarrow$ **Wait for User Verification Gate** $\rightarrow$ Execute with TDD). Under no circumstance is unreviewed code written.
-4. **Standalone Replicas**: Packages **73 curated open-source sub-skills** directly in [`skills/`](skills/) covering 8 core domains.
+1. **Zero-Hassle `AUTO` Proxy**: Speak in plain English (`/backend-master auto ...` or `/backend-master <text>`) and the orchestrator detects your stack (`scripts/backend-detector.py --detect-stack`), picks the best command, and loads ≤ 3 domain specialists on the fly.
+2. **Targeted Gap Analysis (`/backend-master analyze [target]`)**: Point at any file, route, or module to get a bulleted breakdown of needed backend work, required sub-skills, risks, and a gated execution plan.
+3. **Hard-Gated Plan-Then-Execute + 3-Lens Audit**: Enforces Phase 1 Explore → **Phase 2 Hard Stop** → Phase 3 TDD + confidence-filtered (`≥ 80`) audit + Pre-Completion Verification Gate.
+4. **Self-Contained Package**: Packages **79 curated open-source sub-skills** directly in [`skills/`](skills/) plus deterministic scripts in [`scripts/`](scripts/).
 
 ---
 
@@ -108,10 +108,11 @@ All commands use the unified `/backend-master <command> [target]` syntax, where 
 6. 🚫 **No Hardcoded Secrets**: Zero plaintext passwords, API keys, or JWT secrets in code files. Enforce environment variable injection (`os.getenv()`, `process.env`).
 7. 🚫 **No Table-Locking Migrations**: Forbid destructive, blocking DDL operations on active tables. Enforce the expand-and-contract migration pattern.
 
-### 🧪 Deterministic Codebase Scanner
-Scan your repository deterministically for these 7 anti-patterns without making an LLM API call:
+### 🧪 Deterministic Codebase & Stack Scanner
+Scan your repository deterministically for `BM001`–`BM007` anti-patterns or detect stacks without making an LLM API call:
 ```bash
-python scripts/backend-detector.py [optional/target/directory]
+python scripts/backend-detector.py [optional/target/directory] --json
+python scripts/backend-detector.py . --detect-stack --json
 ```
 
 ---
@@ -148,19 +149,18 @@ Install globally across all supported AI coding harnesses with one command:
 npx skills add vatsalmehta09/Backend-Master -g -y
 ```
 
-### Manual Installation
-Copy or symlink [`SKILL.md`](SKILL.md) and [`REFERENCES.md`](REFERENCES.md) into your harness's skills directory:
-
-- **Universal / Antigravity / Gemini CLI:** `~/.agents/skills/backend-master/`
-- **Claude Code:** `~/.claude/skills/backend-master/`
-- **Cursor:** `~/.cursor/skills/backend-master/`
-- **Codex:** `~/.codex/skills/backend-master/`
+### Self-Contained Local Install (Windows, macOS & Linux)
+Clone the repo and deploy all files (`SKILL.md`, `REFERENCES.md`, `commands/`, `scripts/`, and all 79 `skills/`) using Python 3 stdlib (no PowerShell required on macOS/Linux):
+```bash
+python3 scripts/deploy_local.py                 # macOS / Linux (Gemini CLI + .agents)
+python scripts/deploy_local.py --all-harnesses  # Windows (+ Claude Code, Cursor, Codex)
+```
 
 ---
 
 ## 📦 Curated Sub-Skills & Credits
 
-`backend-master` packages and coordinates **73 curated open-source sub-skills** across 8 core engineering disciplines:
+`backend-master` packages and coordinates **79 curated open-source sub-skills** across 8 core engineering disciplines:
 1. Core Architecture, Domain-Driven Design & Microservices
 2. API Design, Protocols & Inter-Service IPC
 3. Databases, Caching & Zero-Downtime Data Evolution

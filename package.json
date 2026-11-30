@@ -45,10 +45,10 @@
     "url": "https://github.com/vatsalmehta09/Backend-Master/issues"
   },
   "scripts": {
-    "test": "pwsh scripts/test-sync.ps1 && pwsh scripts/validate-skill.ps1 && python -m unittest discover -s tests -v",
-    "validate": "pwsh scripts/validate-skill.ps1",
+    "test": "node -e \"const {execFileSync}=require('child_process'); const py=process.platform==='win32'?'python':'python3'; execFileSync(py,['scripts/run_tests.py'],{stdio:'inherit'})\"",
+    "validate": "node -e \"const {execFileSync}=require('child_process'); const py=process.platform==='win32'?'python':'python3'; execFileSync(py,['scripts/validate_skill.py'],{stdio:'inherit'})\"",
     "check-updates": "pwsh scripts/check-updates.ps1",
     "sync": "pwsh scripts/sync-skills.ps1",
-    "deploy-local": "pwsh scripts/sync-skills.ps1 -DeployLocal -AutoPush:$false"
+    "deploy-local": "node -e \"const {execFileSync}=require('child_process'); const py=process.platform==='win32'?'python':'python3'; execFileSync(py,['scripts/deploy_local.py'],{stdio:'inherit'})\""
   }
 }

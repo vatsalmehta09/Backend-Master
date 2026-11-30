@@ -10,7 +10,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $skillMdPath = Join-Path $repoRoot "SKILL.md"
 $referencesPath = Join-Path $repoRoot "REFERENCES.md"
-$commandsPath = Join-Path $repoRoot "commands\backend-master.md"
+$commandsPath = Join-Path $repoRoot (Join-Path "commands" "backend-master.md")
 $skillsDir = Join-Path $repoRoot "skills"
 $lockFilePath = Join-Path $repoRoot "upstream-lock.json"
 
@@ -52,7 +52,7 @@ if ($skillExists) {
     # Check all skills/<name>/SKILL.md references in SKILL.md exist on disk
     $skillRefs = [regex]::Matches($raw, "skills/([a-z0-9-]+)/SKILL\.md") | ForEach-Object { $_.Groups[1].Value } | Select-Object -Unique
     foreach ($ref in $skillRefs) {
-        $target = Join-Path $skillsDir "$ref\SKILL.md"
+        $target = Join-Path $skillsDir (Join-Path $ref "SKILL.md")
         Assert-Condition "SKILL.md ref exists: skills/$ref/SKILL.md" (Test-Path $target)
     }
 }
