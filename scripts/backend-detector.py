@@ -54,20 +54,20 @@ REGEX_RULES = [
         "id": "BM004-UNBOUNDED-QUERY",
         "severity": "MEDIUM",
         "pattern": re.compile(
-            r"""(?i)SELECT\s+\*\s+FROM\s+[a-zA-Z0-9_]+(?!\s+WHERE|\s+LIMIT|\s+ORDER)"""
+            r"""(?i)SELECT\s+\*\s+FROM\s+[a-zA-Z0-9_]+\b(?!\s+(?:WHERE|LIMIT|ORDER)\b)"""
         ),
         "message": "Unbounded SELECT * query without WHERE or LIMIT clause.",
         "extensions": [".py", ".js", ".ts", ".go", ".sql", ".rb", ".php"],
     },
-    # Rule 5: Silent Error Swallowing
+    # Rule 5: Silent Error Swallowing (non-Python; Python handled by AST for 1-line & multi-line)
     {
         "id": "BM005-SILENT-ERROR-SWALLOW",
         "severity": "HIGH",
         "pattern": re.compile(
-            r"""(?i)(except\s+Exception:\s*pass|catch\s*\([^\)]*\)\s*\{\s*\})"""
+            r"""(?i)catch\s*\([^\)]*\)\s*\{\s*\}"""
         ),
         "message": "Empty catch/except block swallows exceptions silently. Mandate RFC 7807 error handling.",
-        "extensions": [".py", ".js", ".ts", ".go", ".java", ".cs"],
+        "extensions": [".js", ".ts", ".go", ".java", ".cs"],
     },
     # Rule 6: Hardcoded Secrets
     {
@@ -211,6 +211,20 @@ def _scan_python_ast(file_path: Path, content: str, lines: List[str]) -> List[Vi
                                 else "",
                             )
                         )
+        if isinstance(node, ast.ExceptHandler):
+            if len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
+                violations.append(
+                    Violation(
+                        file_path=str(file_path),
+                        line=node.lineno,
+                        rule_id="BM005-SILENT-ERROR-SWALLOW",
+                        severity="HIGH",
+                        message="Empty except/pass block swallows exceptions silently. Mandate RFC 7807 error handling.",
+                        snippet=lines[node.lineno - 1].strip()[:100]
+                        if node.lineno <= len(lines)
+                        else "",
+                    )
+                )
     return violations
 
 
