@@ -1,9 +1,9 @@
-<#
+﻿<#
 .SYNOPSIS
     Automated Upstream & Local Update Checker for Backend-Master Curated Skills.
 
 .DESCRIPTION
-    1. Compares the repository's 65 replicated sub-skills against upstream Git repositories
+    1. Compares the repository's replicated sub-skills against upstream Git repositories
        using the commit SHAs recorded in upstream-lock.json.
     2. Compares repository replicas against locally installed skills in ~/.agents/skills/
        to detect local drift or improvements.
@@ -35,7 +35,7 @@ $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $skillsDir = Join-Path $repoRoot "skills"
 $lockFile = Join-Path $repoRoot "upstream-lock.json"
-$localSkillsBase = "C:\Users\VATSAL M\.agents\skills"
+$localSkillsBase = Join-Path $HOME ".agents\skills"
 
 if (-not (Test-Path $lockFile)) {
     Write-Error "Lockfile not found at: $lockFile"

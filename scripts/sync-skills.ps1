@@ -1,12 +1,7 @@
 <#
 .SYNOPSIS
-    Synchronizes local Backend-Master sub-skills with the GitHub repository.
-    Handles Adds, Updates, and Prunes (deletes removed skills).
-
-.DESCRIPTION
-    Mirrors the 42 curated backend skills from ~/.agents/skills/ into the repo's
-    skills/ folder. Any skill deleted locally will be deleted in the repo.
-    Any new or modified skill files will be updated.
+    Synchronizes curated Backend-Master sub-skills with the GitHub repository
+    and optionally deploys the self-contained skill package locally.
 
 .PARAMETER DryRun
     Simulates changes without modifying the Git repository.
@@ -14,12 +9,18 @@
 .PARAMETER AutoPush
     Automatically commits and pushes changes to GitHub if changes exist.
 
+.PARAMETER DeployLocal
+    Mirrors the full self-contained backend-master package (SKILL.md, REFERENCES.md,
+    commands/, scripts/, skills/) into ~/.gemini/config/skills/backend-master and
+    ~/.agents/skills/backend-master.
+
 .PARAMETER CommitMessage
     Custom commit message. If omitted, an informative summary is generated.
 #>
 param(
     [switch]$DryRun,
     [switch]$AutoPush = $true,
+    [switch]$DeployLocal,
     [string]$CommitMessage = ""
 )
 
@@ -28,104 +29,19 @@ $ErrorActionPreference = "Stop"
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $repoRoot = Split-Path -Parent $scriptDir
 $skillsTargetDir = Join-Path $repoRoot "skills"
-$localSkillsBase = "C:\Users\VATSAL M\.agents\skills"
+$lockFile = Join-Path $repoRoot "upstream-lock.json"
+$localSkillsBase = Join-Path $HOME ".agents\skills"
 
-# 74 backend-master curated skills (1 orchestrator + 73 sub-skills)
-$backendSkills = @(
-    "backend-master",
-    "clean-ddd-hexagonal",
-    "backend-patterns",
-    "architecture-patterns",
-    "microservices-architect",
-    "api-and-interface-design",
-    "graphql-architect",
-    "api-designer",
-    "rest-api",
-    "websocket-engineer",
-    "websockets",
-    "public-grpc-api-design",
-    "webhook-platform-design",
-    "sql-pro",
-    "postgres-pro",
-    "database-optimizer",
-    "database-migration",
-    "redis-patterns",
-    "mongodb-connection",
-    "mongodb-query-optimizer",
-    "elasticsearch-index-design",
-    "supabase-postgres-best-practices",
-    "django-storages-s3",
-    "runtime-cache",
-    "vercel-storage",
-    "python-pro",
-    "fastapi-expert",
-    "django-expert",
-    "flask-python",
-    "managing-python-dependencies",
-    "nestjs-expert",
-    "nodejs-backend-patterns",
-    "fastify-best-practices",
-    "micro",
-    "golang-pro",
-    "rust-engineer",
-    "spring-boot-engineer",
-    "csharp-developer",
-    "rails-expert",
-    "laravel-specialist",
-    "php-pro",
-    "temporal-developer",
-    "temporal-cloud-setup",
-    "temporal-ops",
-    "temporal-serverless",
-    "kafka-development",
-    "rabbitmq-development",
-    "vercel-queues",
-    "rag-architect",
-    "ai-gateway",
-    "devops-engineer",
-    "docker-patterns",
-    "cloud-architect",
-    "shipping-and-launch",
-    "ci-cd-and-automation",
-    "git-workflow-and-versioning",
-    "deprecation-and-migration",
-    "observability-and-instrumentation",
-    "monitoring-expert",
-    "sentry",
-    "kubernetes-specialist",
-    "terraform-engineer",
-    "sre-engineer",
-    "test-master",
-    "k6",
-    "performance-optimization",
-    "auth",
-    "oauth",
-    "security-and-hardening",
-    "security-audit",
-    "security-diff-scan",
-    "owasp-top-10-testing",
-    "api-security-testing",
-    "vibesec"
-)
-
-Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  Backend-Master Skill Synchronizer" -ForegroundColor Cyan
-Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "Local source:  $localSkillsBase"
-Write-Host "Repo target:   $skillsTargetDir"
-Write-Host "Total Managed Skills: $($backendSkills.Count)"
-Write-Host "DryRun Mode:   $DryRun"
-Write-Host ""
-
-if (-not (Test-Path $skillsTargetDir)) {
-    if (-not $DryRun) {
-        New-Item -ItemType Directory -Path $skillsTargetDir -Force | Out-Null
-    }
+if (-not (Test-Path $lockFile)) {
+    throw "upstream-lock.json not found at: $lockFile"
 }
 
-# 1. Sync / Copy / Update local backend skills into repo
-$copiedCount = 0
-$prunedCount = 0
+$lockData = Get-Content $lockFile -Raw | ConvertFrom-Json
+$backendSkills = @()
+foreach ($prop in $lockData.sources.PSObject.Properties) {
+    $backendSkills += $prop.Value.skills
+}
+$backendSkills = $backendSkills | Sort-Object -Unique
 
 function Invoke-MirrorDirectory([string]$src, [string]$dst, [string[]]$excludeDirs = @(), [string[]]$excludeFiles = @()) {
     if (Get-Command "robocopy.exe" -ErrorAction SilentlyContinue) {
@@ -134,6 +50,10 @@ function Invoke-MirrorDirectory([string]$src, [string]$dst, [string[]]$excludeDi
         if ($excludeFiles.Count -gt 0) { $rArgs += @("/XF") + $excludeFiles }
         $rArgs += @("/NFL", "/NDL", "/NJH", "/NJS", "/nc", "/ns", "/np")
         & robocopy.exe @rArgs | Out-Null
+        if ($LASTEXITCODE -ge 8) {
+            throw "robocopy failed with exit code $LASTEXITCODE mirroring '$src' -> '$dst'"
+        }
+        $global:LASTEXITCODE = 0
     } else {
         if (-not (Test-Path $dst)) {
             New-Item -ItemType Directory -Path $dst -Force | Out-Null
@@ -170,6 +90,63 @@ function Invoke-MirrorDirectory([string]$src, [string]$dst, [string[]]$excludeDi
     }
 }
 
+function Deploy-LocalPackage([string]$targetRoot) {
+    Write-Host "Deploying self-contained package to: $targetRoot" -ForegroundColor Cyan
+    if (-not (Test-Path $targetRoot)) {
+        New-Item -ItemType Directory -Path $targetRoot -Force | Out-Null
+    }
+    foreach ($file in @("SKILL.md", "REFERENCES.md", "README.md", "upstream-lock.json")) {
+        $srcFile = Join-Path $repoRoot $file
+        if (Test-Path $srcFile) {
+            Copy-Item -Path $srcFile -Destination (Join-Path $targetRoot $file) -Force
+        }
+    }
+    foreach ($dir in @("commands", "scripts", "skills")) {
+        $srcDir = Join-Path $repoRoot $dir
+        $dstDir = Join-Path $targetRoot $dir
+        if (Test-Path $srcDir) {
+            Invoke-MirrorDirectory $srcDir $dstDir @(".git", "node_modules", "__pycache__") @(".DS_Store", "desktop.ini", "Thumbs.db")
+        }
+    }
+}
+
+Write-Host "==========================================================" -ForegroundColor Cyan
+Write-Host "  Backend-Master Skill Synchronizer" -ForegroundColor Cyan
+Write-Host "==========================================================" -ForegroundColor Cyan
+Write-Host "Local source:  $localSkillsBase"
+Write-Host "Repo target:   $skillsTargetDir"
+Write-Host "Total Managed Sub-Skills: $($backendSkills.Count)"
+Write-Host "DryRun Mode:   $DryRun"
+Write-Host "DeployLocal:   $DeployLocal"
+Write-Host ""
+
+if ($DeployLocal) {
+    $deployTargets = @(
+        (Join-Path $HOME ".gemini\config\skills\backend-master"),
+        (Join-Path $HOME ".agents\skills\backend-master")
+    )
+    foreach ($target in $deployTargets) {
+        if ($DryRun) {
+            Write-Host "  [DEPLOY-DRYRUN] Would mirror package to: $target" -ForegroundColor Yellow
+        } else {
+            Deploy-LocalPackage $target
+        }
+    }
+    Write-Host "Local deployment complete." -ForegroundColor Green
+    if (-not $AutoPush) {
+        return
+    }
+}
+
+if (-not (Test-Path $skillsTargetDir)) {
+    if (-not $DryRun) {
+        New-Item -ItemType Directory -Path $skillsTargetDir -Force | Out-Null
+    }
+}
+
+$copiedCount = 0
+$prunedCount = 0
+
 foreach ($skill in $backendSkills) {
     $srcSkillPath = Join-Path $localSkillsBase $skill
     $dstSkillPath = Join-Path $skillsTargetDir $skill
@@ -181,21 +158,11 @@ foreach ($skill in $backendSkills) {
             Invoke-MirrorDirectory $srcSkillPath $dstSkillPath @(".git", "node_modules", "__pycache__") @(".DS_Store", "desktop.ini", "Thumbs.db")
         }
         $copiedCount++
-    } else {
-        # Skill was removed or not found locally - prune from target repo if present
-        if (Test-Path $dstSkillPath) {
-            if ($DryRun) {
-                Write-Host "  [PRUNE] Would delete skill from repo: $skill" -ForegroundColor Red
-            } else {
-                Write-Host "  [PRUNE] Deleting removed skill from repo: $skill" -ForegroundColor Red
-                Remove-Item -Path $dstSkillPath -Recurse -Force
-            }
-            $prunedCount++
-        }
+    } elseif (Test-Path $dstSkillPath) {
+        Write-Host "  [KEEP] Repo skill present locally only in repo: $skill" -ForegroundColor DarkGray
     }
 }
 
-# Check for any rogue folders in repo/skills/ that are not part of backend-master list
 if (Test-Path $skillsTargetDir) {
     $existingInRepo = Get-ChildItem -Directory $skillsTargetDir | Select-Object -ExpandProperty Name
     foreach ($repoSkill in $existingInRepo) {
@@ -213,14 +180,13 @@ if (Test-Path $skillsTargetDir) {
 }
 
 Write-Host ""
-Write-Host "Sync scan completed. Copied/Verified: $copiedCount | Pruned: $prunedCount" -ForegroundColor Green
+Write-Host "Sync scan completed. Synced from local: $copiedCount | Pruned: $prunedCount" -ForegroundColor Green
 
 if ($DryRun) {
     Write-Host "Dry run completed. No files were committed or pushed." -ForegroundColor Cyan
     return
 }
 
-# 2. Check Git status and commit/push
 Set-Location $repoRoot
 $status = git status --porcelain
 
@@ -238,7 +204,7 @@ if ($AutoPush) {
         $timestamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
         $CommitMessage = "sync: backend-master sub-skills ($timestamp)"
     }
-    
+
     git commit -m $CommitMessage
     Write-Host "Pushing changes to origin/main..." -ForegroundColor Cyan
     git push origin main

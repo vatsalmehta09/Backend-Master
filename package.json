@@ -45,8 +45,10 @@
     "url": "https://github.com/vatsalmehta09/Backend-Master/issues"
   },
   "scripts": {
-    "test": "pwsh scripts/test-sync.ps1",
+    "test": "pwsh scripts/test-sync.ps1 && pwsh scripts/validate-skill.ps1 && python -m unittest discover -s tests -v",
+    "validate": "pwsh scripts/validate-skill.ps1",
     "check-updates": "pwsh scripts/check-updates.ps1",
-    "sync": "pwsh scripts/sync-skills.ps1"
+    "sync": "pwsh scripts/sync-skills.ps1",
+    "deploy-local": "pwsh scripts/sync-skills.ps1 -DeployLocal -AutoPush:$false"
   }
 }
