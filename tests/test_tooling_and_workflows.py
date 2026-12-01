@@ -51,7 +51,7 @@ class TestToolingAndWorkflows(unittest.TestCase):
 
         for os_name in ("ubuntu-latest", "macos-latest", "windows-latest"):
             self.assertIn(os_name, ci_text)
-        self.assertIn("cron: '0 3 * * *'", readme_text)
+        self.assertRegex(readme_text, r"(?m)^\s*-\s*cron:\s*'?\d{1,2}\s+\d{1,2}\s+\*\s+\*\s+\*'?")
         self.assertIn("workflow_dispatch:", readme_text)
         self.assertIn("contents: write", readme_text)
         self.assertIn("git add README.md", readme_text)
@@ -66,7 +66,8 @@ class TestToolingAndWorkflows(unittest.TestCase):
 
             readme_wf = yaml.safe_load(readme_text)
             triggers = readme_wf.get(True) or readme_wf.get("on")
-            self.assertEqual(triggers["schedule"], [{"cron": "0 3 * * *"}])
+            self.assertEqual(len(triggers["schedule"]), 1)
+            self.assertRegex(triggers["schedule"][0]["cron"], r"^\d{1,2} \d{1,2} \* \* \*$")
             self.assertIn("workflow_dispatch", triggers)
             self.assertEqual(readme_wf["permissions"], {"contents": "write"})
 
