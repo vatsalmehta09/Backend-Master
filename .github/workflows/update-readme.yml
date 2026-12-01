@@ -2,7 +2,7 @@ name: Update README Daily
 
 on:
   schedule:
-    - cron: '0 3 * * *'
+    - cron: '49 6 * * *'
   workflow_dispatch:
 
 permissions:
