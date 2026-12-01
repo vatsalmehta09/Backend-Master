@@ -24,7 +24,6 @@ def main() -> int:
     pwsh = shutil.which("pwsh")
     if pwsh:
         run_step([pwsh, str(repo_root / "scripts" / "test-sync.ps1")], repo_root)
-        run_step([pwsh, str(repo_root / "scripts" / "validate-skill.ps1")], repo_root)
     else:
         print("Note: pwsh not installed on this OS; skipped PowerShell-only scripts.")
 

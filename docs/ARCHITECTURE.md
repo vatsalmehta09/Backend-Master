@@ -68,7 +68,7 @@ Enables seamless work across multi-tier, polyglot architectures.
 - Keeps framework idioms strictly isolated while coordinating inter-service protocols (gRPC, REST, Kafka).
 
 ### 3. JIT Skill Injection Engine (ADR-001, ADR-007)
-Acts as a transparent proxy for the 73 curated sub-skills in [`skills/`](../skills/):
+Acts as a transparent proxy for the 79 curated sub-skills in [`skills/`](../skills/):
 - **Rule of $\le 3$**: Never loads more than 3 domain skills simultaneously, preventing context bloat.
 - **Fluid Progression**: As work advances through Database $\rightarrow$ API $\rightarrow$ Queue $\rightarrow$ Docker $\rightarrow$ Testing, the orchestrator automatically rotates active STM skills without requiring manual user commands.
 
@@ -90,38 +90,37 @@ Acts as a transparent proxy for the 73 curated sub-skills in [`skills/`](../skil
 Backend-Master/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml               # Automated GitHub Actions test runner
+│       ├── ci.yml                     # 3-OS CI validation & test runner
+│       ├── check-upstream-updates.yml # Weekly upstream drift check
+│       └── update-readme.yml          # Daily IST README date update
 ├── assets/
 │   └── banner.svg               # Repository visual banner
+├── commands/
+│   └── backend-master.md        # Slash-command dispatch entrypoint
 ├── docs/
 │   ├── ARCHITECTURE.md          # This system architecture specification
 │   ├── README.md                # Documentation index
 │   └── decisions/               # Architecture Decision Records (ADRs)
-│       ├── README.md            # ADR index and lifecycle guide
-│       ├── ADR-001-universal-orchestrator-and-jit-injection.md
-│       ├── ADR-002-in-session-memory-engine-ltm-stm.md
-│       ├── ADR-003-polyglot-monorepo-and-multi-framework-routing.md
-│       ├── ADR-004-mandatory-plan-then-execute-hard-gate.md
-│       ├── ADR-005-token-optimization-via-graft-with-user-consent.md
-│       ├── ADR-006-autonomous-breakthrough-circuit-breaker-unlazy.md
-│       ├── ADR-007-zero-hassle-transparent-proxy-and-multi-stage-workflow.md
-│       ├── ADR-008-ponytail-yagni-discipline-integration.md
-│       └── ADR-009-standalone-curated-skill-replicas-and-upstream-tracking.md
 ├── scripts/
+│   ├── backend-detector.py      # Deterministic BM001-BM007 & stack detector
 │   ├── check-updates.ps1        # Upstream and local drift detection
+│   ├── deploy_local.py          # Cross-OS local package deployer
+│   ├── mirror.ps1               # Shared PowerShell directory mirror helper
+│   ├── run_tests.py             # Cross-OS test runner
 │   ├── sync-skills.ps1          # Deterministic skill mirror script
-│   └── test-sync.ps1            # Automated test suite (8 regression tests)
-├── skills/                      # 73 self-contained curated sub-skills + backend-master
-│   ├── backend-master/          # Master orchestrator skill definition
+│   ├── test-sync.ps1            # Sync & mirror regression tests
+│   └── validate_skill.py        # Cross-OS skill structure & lockfile validator
+├── skills/                      # 79 self-contained curated sub-skills
 │   ├── clean-ddd-hexagonal/
 │   ├── fastapi-expert/
-│   ├── fastify-best-practices/
+│   ├── hono-typescript/
 │   ├── postgres-pro/
 │   ├── k6/
-│   └── ...                      # Full curated catalog
-├── package.json                 # Package metadata
+│   └── ...                      # Full catalog in REFERENCES.md
+├── tests/                       # Python unittest & scenario suites
+├── package.json                 # Package metadata & npm scripts
 ├── README.md                    # Primary repository overview
-├── REFERENCES.md                # Upstream attribution & license registry
-├── SKILL.md                     # Root skill definition
+├── REFERENCES.md                # Command table & 79-skill upstream registry
+├── SKILL.md                     # Root lean orchestrator router (<= 130 lines)
 └── upstream-lock.json           # Pinned upstream commit SHAs & source tracking
 ```

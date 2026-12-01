@@ -11,6 +11,9 @@ Write-Host "==========================================================" -Foregro
 Write-Host "  Running Test-Master Suite: sync-skills.ps1" -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 
+$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
+. (Join-Path $scriptDir "mirror.ps1")
+
 $testTmp = Join-Path ([System.IO.Path]::GetTempPath()) "backend_master_test_$(Get-Random)"
 $mockLocal = Join-Path $testTmp "mock_local"
 $mockRepo = Join-Path $testTmp "mock_repo"
@@ -30,49 +33,6 @@ function Assert-Test([string]$testName, [bool]$condition) {
     } else {
         Write-Host "  [FAIL] $testName" -ForegroundColor Red
         throw "Assertion failed for: $testName"
-    }
-}
-
-function Invoke-MirrorDirectory([string]$src, [string]$dst, [string[]]$excludeDirs = @(), [string[]]$excludeFiles = @()) {
-    if (Get-Command "robocopy.exe" -ErrorAction SilentlyContinue) {
-        $rArgs = @($src, $dst, "/MIR")
-        if ($excludeDirs.Count -gt 0) { $rArgs += @("/XD") + $excludeDirs }
-        if ($excludeFiles.Count -gt 0) { $rArgs += @("/XF") + $excludeFiles }
-        $rArgs += @("/NFL", "/NDL", "/NJH", "/NJS", "/nc", "/ns", "/np")
-        & robocopy.exe @rArgs | Out-Null
-    } else {
-        if (-not (Test-Path $dst)) {
-            New-Item -ItemType Directory -Path $dst -Force | Out-Null
-        }
-        Get-ChildItem -Path $src -Recurse | ForEach-Object {
-            $rel = [System.IO.Path]::GetRelativePath($src, $_.FullName)
-            $destPath = Join-Path $dst $rel
-            $skip = $false
-            foreach ($exDir in $excludeDirs) {
-                if ($rel -split "[\\/]" -contains $exDir) { $skip = $true; break }
-            }
-            foreach ($exFile in $excludeFiles) {
-                if ($_.Name -eq $exFile) { $skip = $true; break }
-            }
-            if (-not $skip) {
-                if ($_.PSIsContainer) {
-                    if (-not (Test-Path $destPath)) { New-Item -ItemType Directory -Path $destPath -Force | Out-Null }
-                } else {
-                    $parent = Split-Path $destPath -Parent
-                    if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
-                    Copy-Item -Path $_.FullName -Destination $destPath -Force
-                }
-            }
-        }
-        if (Test-Path $dst) {
-            Get-ChildItem -Path $dst -Recurse | ForEach-Object {
-                $rel = [System.IO.Path]::GetRelativePath($dst, $_.FullName)
-                $srcPath = Join-Path $src $rel
-                if (-not (Test-Path $srcPath)) {
-                    Remove-Item -Path $_.FullName -Recurse -Force -ErrorAction SilentlyContinue
-                }
-            }
-        }
     }
 }
 

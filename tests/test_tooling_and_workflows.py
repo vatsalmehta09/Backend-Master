@@ -19,6 +19,18 @@ class TestToolingAndWorkflows(unittest.TestCase):
         )
         self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
 
+    def test_upstream_lock_commits_are_pinned_shas(self):
+        import json
+
+        lock = json.loads((REPO_ROOT / "upstream-lock.json").read_text(encoding="utf-8"))
+        for source_name, entry in lock["sources"].items():
+            sha = entry["tracked_commit"]
+            self.assertRegex(
+                sha,
+                r"^[0-9a-f]{40}$",
+                f"{source_name} has unpinned tracked_commit: {sha}",
+            )
+
     def test_deploy_local_to_temp_home_parity(self):
         sys.path.insert(0, str(REPO_ROOT / "scripts"))
         import deploy_local

@@ -170,28 +170,28 @@
     },
     "giuseppe-trisciuoglio/developer-kit": {
       "repo": "https://github.com/giuseppe-trisciuoglio/developer-kit.git",
-      "tracked_commit": "HEAD",
+      "tracked_commit": "fe73fb33a09ee6562eeec7415a3f9a3bcf795177",
       "skills": [
         "drizzle-orm-patterns"
       ]
     },
     "prisma/skills": {
       "repo": "https://github.com/prisma/skills.git",
-      "tracked_commit": "HEAD",
+      "tracked_commit": "b4bebffd0d0c3499c3d342f69380886a28e28880",
       "skills": [
         "prisma-postgres-setup"
       ]
     },
     "sickn33/agentic-awesome-skills": {
       "repo": "https://github.com/sickn33/agentic-awesome-skills.git",
-      "tracked_commit": "HEAD",
+      "tracked_commit": "4223c6e5b549aa7a424d3859bdfd65d26e026b31",
       "skills": [
         "bullmq-specialist"
       ]
     },
     "stripe/ai": {
       "repo": "https://github.com/stripe/ai.git",
-      "tracked_commit": "HEAD",
+      "tracked_commit": "d4b19a989bf12bdbd4d42de1f9bfd3aec56fd9da",
       "skills": [
         "stripe-best-practices"
       ]
