@@ -46,9 +46,9 @@ def _load_detector_module():
 
 
 class TestAllSubSkillsAndCommands(unittest.TestCase):
-    def test_all_79_subskills_have_valid_structure_and_internal_links(self):
+    def test_all_85_subskills_have_valid_structure_and_internal_links(self):
         skill_dirs = sorted([d for d in SKILLS_DIR.iterdir() if d.is_dir()], key=lambda p: p.name)
-        self.assertEqual(len(skill_dirs), 79)
+        self.assertEqual(len(skill_dirs), 85)
 
         link_pattern = re.compile(r"\[[^\]]+\]\(((?:references|concepts|troubleshooting|scripts)/[^)]+)\)")
         broken_links = []
@@ -75,7 +75,7 @@ class TestAllSubSkillsAndCommands(unittest.TestCase):
         self.assertEqual(empty_bodies, [], f"Sub-skills with unexpectedly short bodies: {empty_bodies}")
         self.assertEqual(broken_links, [], f"Broken internal links in sub-skills: {broken_links}")
 
-    def test_all_79_subskills_indexed_in_references_and_skills_readme(self):
+    def test_all_85_subskills_indexed_in_references_and_skills_readme(self):
         skill_names = sorted(d.name for d in SKILLS_DIR.iterdir() if d.is_dir())
         references_text = (REPO_ROOT / "REFERENCES.md").read_text(encoding="utf-8")
         skills_readme_text = (SKILLS_DIR / "README.md").read_text(encoding="utf-8")
@@ -101,6 +101,22 @@ class TestAllSubSkillsAndCommands(unittest.TestCase):
             if cmd not in ("active", "status", "off"):
                 self.assertIn(cmd, skill_md, f"Core workflow command '{cmd}' missing from SKILL.md")
 
+    def test_routing_table_and_readme_have_no_drift(self):
+        on_disk = {d.name for d in SKILLS_DIR.iterdir() if d.is_dir()}
+        routing = (REPO_ROOT / "SKILL.md").read_text(encoding="utf-8").split("## 4.")[1].split("## 5.")[0]
+        self.assertEqual({s for s in on_disk if f"`{s}`" not in routing}, set(), "Skills missing from SKILL.md routing")
+
+        rows = re.findall(
+            r"(?m)^\| `/backend-master(?: (\w+))?.*\|([^|]*)\|\s*$", (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+        )
+        self.assertEqual({cmd for cmd, _ in rows}, set(ALL_23_COMMANDS))
+        named = {s for _, cell in rows for s in re.findall(r"`([a-z0-9-]+)`", cell)}
+        self.assertEqual(named - on_disk, set(), "README command table names skills that are not bundled")
+
+    def test_backend_md_template_matches_generator(self):
+        references = (REPO_ROOT / "REFERENCES.md").read_text(encoding="utf-8")
+        self.assertIn(_load_detector_module().BACKEND_DOC_TEMPLATE, references)
+
     def test_all_detector_mapped_skills_exist_on_disk(self):
         mod = _load_detector_module()
         mapped = set()
@@ -119,6 +135,11 @@ class TestAllSubSkillsAndCommands(unittest.TestCase):
                 "docker-patterns",
                 "csharp-developer",
                 "python-pro",
+                "managing-python-dependencies",
+                "workers-best-practices",
+                "wrangler",
+                "durable-objects",
+                "vercel-functions",
             }
         )
         missing = [s for s in sorted(mapped) if not (SKILLS_DIR / s / "SKILL.md").exists()]

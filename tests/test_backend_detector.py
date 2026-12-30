@@ -181,7 +181,8 @@ class TestBackendDetector(unittest.TestCase):
                 encoding="utf-8",
             )
             req = Path(tmp) / "requirements.txt"
-            req.write_text("fastapi==0.115.0\ncelery==5.4.0\n", encoding="utf-8")
+            req.write_text("fastapi==0.115.0\ncelery==5.4.0\nalembic==1.14.0\npytest==8.3.0\n", encoding="utf-8")
+            (Path(tmp) / "uv.lock").write_text("version = 1\n", encoding="utf-8")
 
             res = self.run_detector(str(tmp), "--detect-stack", "--json")
             self.assertEqual(res.returncode, 0)
@@ -196,6 +197,9 @@ class TestBackendDetector(unittest.TestCase):
                 "mcp-developer",
                 "fastapi-expert",
                 "django-celery",
+                "database-migration",
+                "test-master",
+                "managing-python-dependencies",
             ):
                 self.assertIn(expected, skills)
 
@@ -223,6 +227,168 @@ class TestBackendDetector(unittest.TestCase):
             self.assertIn("Warning: could not parse", res.stderr)
             payload = json.loads(res.stdout)
             self.assertIn("hono-typescript", payload["recommended_skills"])
+
+    def scan(self, name: str, content: str) -> list[tuple[str, int]]:
+        """Scan one file and return its (BMxxx, line) findings, sorted."""
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / name
+            target.write_text(content, encoding="utf-8")
+            res = self.run_detector(str(target), "--json")
+            return sorted((v["rule_id"][:5], v["line"]) for v in json.loads(res.stdout)["violations"])
+
+    def test_typescript_handler_reports_every_violation(self):
+        token = "sk_" + "live_" + "x1" * 12  # split so secret scanners ignore this fixture
+        src = (
+            "export async function handler(ids: string[]): Promise<void> {\n"
+            "  for (const id of ids) {\n"
+            "    await db.query('SELECT id FROM users WHERE id = $1', [id]);\n"
+            "  }\n"
+            "  await db.query(`SELECT * FROM users WHERE id = ${id}`);\n"
+            "  fs.writeFileSync('a', 'b');\n"
+            "  try { x(); } catch (err) {\n"
+            "  }\n"
+            f"  const k = '{token}';\n"
+            "}\n"
+        )
+        expected = [("BM001", 3), ("BM002", 5), ("BM003", 6), ("BM005", 7), ("BM006", 9)]
+        for name in ("h.ts", "h.mjs", "h.tsx"):
+            with self.subTest(name=name):
+                self.assertEqual(self.scan(name, src), expected)
+
+    def test_secret_values_are_masked_in_output(self):
+        token = "sk_" + "live_" + "x1" * 12
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "a.ts"
+            bad.write_text(f"const k = '{token}';\nconst password = 'correct-horse-battery';\n", encoding="utf-8")
+            res = self.run_detector(str(bad), "--json")
+            self.assertEqual(json.loads(res.stdout)["total_violations"], 2)
+            self.assertNotIn(token, res.stdout)
+            self.assertNotIn("correct-horse", res.stdout)
+
+    def test_js_clean_patterns_are_not_flagged(self):
+        src = (
+            "// for (const a of b) { await db.query(`SELECT * FROM t WHERE id = ${a}`) }\n"
+            "/* try {} catch (e) {} */\n"
+            "const url = 'https://example.com/a'; const label = `Update ${n} rows`;\n"
+            "for (const row of await db.query('SELECT id FROM t LIMIT 5')) { use(row); }\n"
+            "await prisma.$queryRaw`SELECT id FROM t WHERE id = ${id}`;\n"
+            "await db.query(sql`SELECT id FROM t WHERE id = ${id}`);\n"
+            "try { x(); } catch (err) {\n  log(err);\n}\n"
+            "function boot() { fs.mkdirSync('logs'); }\n"
+            "const names = rows.map((r) => r.name);\n"
+        )
+        self.assertEqual(self.scan("ok.ts", src), [])
+
+    def test_js_loop_and_async_variants(self):
+        cases = {
+            "const r = await Promise.all(ids.map((id) => db.query('SELECT 1', [id])));\n": [("BM001", 1)],
+            "while (more)\n  await repo.findOne({ id });\n": [("BM001", 2)],
+            "for await (const j of jobs) { await prisma.user.findUnique({ where: j }); }\n": [("BM001", 1)],
+            "const f = async (p: string): Promise<Map<string, number>> => { fs.statSync(p); };\n": [("BM003", 1)],
+            "const f = async p => execSync(p);\n": [("BM003", 1)],
+            "await prisma.$queryRawUnsafe(\n  `SELECT id FROM t WHERE id = ${id}`\n);\n": [("BM002", 1)],
+            "const q = `DELETE FROM t WHERE id = ${id}`;\n": [("BM002", 1)],
+            "try { x(); } catch {\n}\n": [("BM005", 1)],
+        }
+        for src, expected in cases.items():
+            with self.subTest(src=src):
+                self.assertEqual(self.scan("c.ts", src), expected)
+
+    def test_bm004_requires_limit_across_whole_statement(self):
+        sql = (
+            "SELECT * FROM users u LIMIT 10;\n"
+            "SELECT * FROM orders WHERE status = 'open';\n"
+            "SELECT *\nFROM orders o\nWHERE status = 'open'\nLIMIT 5;\n"
+            "SELECT * FROM users u WHERE u.id = $1;\n"
+            "SELECT * FROM users WHERE id IN (1, 2);\n"
+            "-- SELECT * FROM commented_out;\n"
+            "SELECT id FROM a WHERE EXISTS (SELECT * FROM b WHERE b.a_id = a.id);\n"
+            "SELECT * FROM logs ORDER BY ts;\n"
+        )
+        self.assertEqual(self.scan("q.sql", sql), [("BM004", 2), ("BM004", 11)])
+        py = (
+            "a = db.execute('SELECT * FROM t '\n               'LIMIT 5')\n"
+            "b = db.execute('SELECT * FROM t WHERE x = %s', (x,))\nc = 'LIMIT 5'\n"
+        )
+        self.assertEqual(self.scan("q.py", py), [("BM004", 3)])
+
+    def test_bm001_python_iterating_one_query_is_clean(self):
+        self.assertEqual(self.scan("a.py", "for row in db.execute('SELECT id FROM t LIMIT 5'):\n    use(row)\n"), [])
+        nested = "async def f():\n    async for a in b:\n        for c in a:\n            await db.fetch(c)\n"
+        self.assertEqual(self.scan("b.py", nested), [("BM001", 4)])
+
+    def test_multiple_paths_scanned_once_each(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "a.sql", Path(tmp) / "b.sql"
+            a.write_text("SELECT * FROM t;\n", encoding="utf-8")
+            b.write_text("SELECT * FROM t;\n", encoding="utf-8")
+            res = self.run_detector(str(a), str(b), str(tmp), "--json")
+            payload = json.loads(res.stdout)
+            self.assertEqual((payload["files_scanned"], payload["total_violations"]), (2, 2))
+            self.assertEqual(self.run_detector(str(a), str(Path(tmp) / "gone.sql")).returncode, 1)
+
+    def test_changed_scans_only_uncommitted_files_under_target(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "repo"
+            (root / "api").mkdir(parents=True)
+            git = ["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+            for name in ("old.sql", "api/edit.sql", "gone.sql"):
+                (root / name).write_text("SELECT * FROM t;\n", encoding="utf-8")
+            subprocess.run([*git, "init", "-q"], check=True)
+            subprocess.run([*git, "add", "."], check=True, capture_output=True)
+            subprocess.run([*git, "commit", "-qm", "x"], check=True)
+            (root / "api" / "edit.sql").write_text("SELECT * FROM t2;\n", encoding="utf-8")
+            (root / "new file.sql").write_text("SELECT * FROM t;\n", encoding="utf-8")
+            (root / "notes.md").write_text("SELECT * FROM t;\n", encoding="utf-8")
+            (root / "gone.sql").unlink()
+
+            def changed(target: Path) -> set[str]:
+                res = self.run_detector(str(target), "--changed", "--json")
+                return {Path(v["file_path"]).name for v in json.loads(res.stdout)["violations"]}
+
+            self.assertEqual(changed(root), {"edit.sql", "new file.sql"})
+            self.assertEqual(changed(root / "api"), {"edit.sql"})
+
+    def test_changed_outside_git_is_an_error_not_a_clean_result(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            res = self.run_detector(tmp, "--changed")
+            self.assertEqual(res.returncode, 2)
+            self.assertNotIn("Clean", res.stdout)
+
+    def test_commented_dependencies_are_ignored(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "requirements.txt").write_text(
+                "# fastapi\nflask==3.0.0  # not celery\ngit+https://example.com/x.git#egg=stripe\n", encoding="utf-8"
+            )
+            (Path(tmp) / "pyproject.toml").write_text(
+                '[project]\ndependencies = [\n  "redis",\n  # "django",\n]\n', encoding="utf-8"
+            )
+            stack = json.loads(self.run_detector(tmp, "--detect-stack", "--json").stdout)
+            self.assertEqual(stack["frameworks"], ["Flask", "Redis", "Stripe"])
+
+    def test_detect_stack_edge_and_typescript(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "package.json").write_text(
+                json.dumps({"devDependencies": {"typescript": "^5"}, "dependencies": {"@vercel/functions": "^2"}}),
+                encoding="utf-8",
+            )
+            cfg = Path(tmp) / "wrangler.jsonc"
+            cfg.write_text('{\n  "name": "w"\n  // "durable_objects": {}\n}\n', encoding="utf-8")
+            skills = json.loads(self.run_detector(tmp, "--detect-stack", "--json").stdout)["recommended_skills"]
+            self.assertEqual(skills, ["typescript-pro", "vercel-functions", "workers-best-practices", "wrangler"])
+            cfg.write_text('{ "durable_objects": { "bindings": [] } }\n', encoding="utf-8")
+            skills = json.loads(self.run_detector(tmp, "--detect-stack", "--json").stdout)["recommended_skills"]
+            self.assertIn("durable-objects", skills)
+
+    def test_init_doc_writes_backend_md_and_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / "requirements.txt").write_text("fastapi\n", encoding="utf-8")
+            self.assertEqual(self.run_detector(tmp, "--init-doc").returncode, 0)
+            doc = Path(tmp) / "BACKEND.md"
+            self.assertIn("- **Frameworks:** FastAPI", doc.read_text(encoding="utf-8"))
+            doc.write_text("mine", encoding="utf-8")
+            self.assertEqual(self.run_detector(tmp, "--init-doc").returncode, 1)
+            self.assertEqual(doc.read_text(encoding="utf-8"), "mine")
 
     def test_detector_clean_on_own_scripts_directory(self):
         res = self.run_detector(str(REPO_ROOT / "scripts"), "--json")

@@ -1,6 +1,6 @@
-# 📦 Curated Sub-Skills Catalog (79 Sub-Skills)
+# 📦 Curated Sub-Skills Catalog (85 Sub-Skills)
 
-This directory contains complete standalone replicas of all **79 curated backend sub-skills** tracked and orchestrated by `backend-master`.
+This directory contains complete standalone replicas of all **85 curated backend sub-skills** tracked and orchestrated by `backend-master`.
 
 ---
 
@@ -11,6 +11,7 @@ This directory contains complete standalone replicas of all **79 curated backend
 | [`backend-patterns`](backend-patterns) | Repository/Service Separation, Transactions, Unit of Work, N+1 Avoidance | `Jeffallan/claude-skills` |
 | [`architecture-patterns`](architecture-patterns) | CQRS, Event Sourcing, Circuit Breakers, Bulkheads, Scalability | `Jeffallan/claude-skills` |
 | [`microservices-architect`](microservices-architect) | Distributed Sagas, Outbox Pattern, Event-Driven Topologies | `Jeffallan/claude-skills` |
+| [`system-design`](system-design) | Capacity Estimation, Load Balancing, Database Scaling, Reliability Planning | `wondelai/skills` |
 
 ## 2. API Design, Protocols & Inter-Service IPC
 | Skill | Capabilities | Upstream Source |
@@ -54,6 +55,7 @@ This directory contains complete standalone replicas of all **79 curated backend
 | [`fastify-best-practices`](fastify-best-practices) | Fastify High-Throughput Plugins, Encapsulation, Hooks | `mcollina/skills` |
 | [`nestjs-expert`](nestjs-expert) | NestJS Modular Architecture, Guards, Interceptors, TypeORM | `Jeffallan/claude-skills` |
 | [`micro`](micro) | Lightweight Asynchronous HTTP Microservices | `vercel/micro` |
+| [`typescript-pro`](typescript-pro) | Advanced Generics, Type Guards, Branded Types, `tsconfig` | `Jeffallan/claude-skills` |
 | [`golang-pro`](golang-pro) | Goroutines, Channels, `context.Context`, Structured Error Handling | `Jeffallan/claude-skills` |
 | [`rust-engineer`](rust-engineer) | Tokio Async Runtime, Axum, Ownership Semantics, Zero-Cost | `Jeffallan/claude-skills` |
 | [`spring-boot-engineer`](spring-boot-engineer) | Spring Boot 3, Spring Data JPA, Spring Security | `Jeffallan/claude-skills` |
@@ -95,6 +97,10 @@ This directory contains complete standalone replicas of all **79 curated backend
 | [`kubernetes-specialist`](kubernetes-specialist) | Deployments, StatefulSets, Ingress, HPA, Helm Charts | `Jeffallan/claude-skills` |
 | [`terraform-engineer`](terraform-engineer) | Infrastructure as Code (IaC), State Locking, Modules | `Jeffallan/claude-skills` |
 | [`sre-engineer`](sre-engineer) | Site Reliability Engineering, Circuit Breakers, Chaos | `Jeffallan/claude-skills` |
+| [`workers-best-practices`](workers-best-practices) | Cloudflare Workers Configuration, Streaming, Bindings, Observability | `cloudflare/skills` |
+| [`wrangler`](wrangler) | Wrangler CLI for Workers, KV, R2, D1, Queues, Secrets | `cloudflare/skills` |
+| [`durable-objects`](durable-objects) | Stateful Coordination, RPC, SQLite Storage, Alarms, WebSockets | `cloudflare/skills` |
+| [`vercel-functions`](vercel-functions) | Fluid Compute, Streaming, Durations, Runtime Limits | `vercel/vercel-plugin` |
 
 ## 7. Testing Architectures, Mocking & Load Profiling
 | Skill | Capabilities | Upstream Source |
@@ -109,8 +115,8 @@ This directory contains complete standalone replicas of all **79 curated backend
 | [`auth-implementation-patterns`](auth-implementation-patterns) | JWT, OAuth 2.0, OIDC, RBAC, Sessions & Refresh Rotation | `wshobson/agents` |
 | [`auth`](auth) | Next.js Auth Middleware & Marketplace Providers (Clerk/Descope/Auth0) | `anthropics/skills` |
 | [`security-and-hardening`](security-and-hardening) | Defense-in-Depth, Input Sanitization, CSRF/CORS | `anthropics/skills` |
-| [`security-audit`](security-audit) | Static Code Security Auditing, Dependency Vulnerabilities | `anthropics/skills` |
+| [`security-audit`](security-audit) | Static Code Security Auditing, Dependency Vulnerabilities | `cloudflare/security-audit-skill` |
 | [`security-diff-scan`](security-diff-scan) | PR & Commit Diff Vulnerability Scanning | `anthropics/skills` |
 | [`owasp-top-10-testing`](owasp-top-10-testing) | OWASP API Top 10 Auditing, SQLi, SSRF, BOLA/IDOR | `usestrix/strix` |
 | [`api-security-testing`](api-security-testing) | Endpoint Penetration Testing, Auth Bypass Checks | `usestrix/strix` |
-| [`vibesec`](vibesec) | Automated Web Application Security Auditing | `anthropics/skills` |
+| [`vibesec`](vibesec) | Automated Web Application Security Auditing | `BehiSecc/VibeSec-Skill` |

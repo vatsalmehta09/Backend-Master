@@ -8,79 +8,52 @@ This document provides a comprehensive architectural overview of **`Backend-Mast
 
 ```mermaid
 flowchart TD
-    A["User Request / Terminal Context"] --> B["1. Prompt Intent Classification"]
-    B --> C{"Intent Type"}
-    
-    C -- "Stack Mutator" --> D1["Update LTM Invariants (Slow/High Inertia)"]
-    C -- "Actionable Task" --> D2["Inherit LTM + Spawn STM Micro-Window"]
-    C -- "Dual Intent" --> D3["Pin LTM Stack + Initialize STM Task"]
-    C -- "First Turn / Blank" --> D4["Auto-Inspect Manifests (package.json, etc.)"]
-    
-    D1 --> E["Status Banner Confirmation (No Premature Code)"]
-    D2 --> F["2. JIT Skill Router (Rule of ≤ 3)"]
-    D3 --> F
-    D4 --> F
-    
-    F --> G["3. Phase 1: Explore & Brainstorm (/brainstorming)"]
-    G --> H{"Codebase Exploration Needed?"}
-    H -- "Yes" --> I["Check Graft MCP Tools"]
-    I --> J{"Graft Present or Approved?"}
-    J -- "No / Not Installed" --> K["Standard File/Grep Tools (Ask Before Download)"]
-    J -- "Yes / Pre-existing" --> L["Token-Optimized Graft Queries"]
-    H -- "No" --> M["Synthesize In-Chat Design / 2-3 Trade-offs"]
-    K --> M
-    L --> M
-    
-    M --> N["4. Phase 2: STRICT USER VERIFICATION GATE\n⚠️ HARD STOP (Wait for Human Sign-off)\n❌ Zero Code Generation Allowed"]
-    N -- "User Rejects / Requests Revision" --> G
-    N -- "User Confirms & Approves" --> O["5. Phase 3: Execution Engine"]
-    
-    O --> P{"Task Classification"}
-    P -- "Bounded / Single Service" --> Q1["Inline Mode + /test-driven-development (RED-GREEN)"]
-    P -- "Architectural / Multi-Service" --> Q2["Sub-Agent Mode (/invoke_subagent) + /writing-plans"]
-    
-    Q1 --> R["Apply Ponytail YAGNI (full vs. ultra)"]
-    Q2 --> R
-    
-    R --> S{"Stall, Loop, or Unlazy Directive?"}
-    S -- "No (Clean Pass)" --> T["Run /verification-before-completion"]
-    S -- "Yes" --> U["Escalate to /unlazy (Strict GATES.md & Depth Tree)"]
-    U --> T
-    
-    T --> V["Verified Final Output + Updated Session Banner"]
+    A["/backend-master [command] [target] or freeform text"] --> B{"Explicit command?"}
+    B -- "No" --> C["AUTO router infers the command"]
+    B -- "Yes" --> D["Phase 1: Explore (read-only)"]
+    C --> D
+    D --> E["Read BACKEND.md, else backend-detector.py --detect-stack"]
+    E --> F["Classify scope: Spike | Bounded | Architectural"]
+    F --> G["Read ≤ 3 domain sub-skills from skills/"]
+    G --> H["Present fix, design, or 2-3 trade-offs"]
+    H --> I{"Phase 2: HARD STOP, wait for user approval"}
+    I -- "Revise" --> D
+    I -- "Approved" --> J["Phase 3: TDD (failing test, minimal fix, refactor)"]
+    J --> K["3-lens audit, report confidence ≥ 80 only (full mode)"]
+    K --> L["Pre-completion gate: tests, lint, backend-detector.py on changed paths, contract safety"]
+    L --> M["Verified output"]
 ```
+
+Every turn starts with one banner: `⚡ [backend-master: <AUTO → cmd | ACTIVE>] [mode: lite|full|ultra] Loaded: [skills/<name>/SKILL.md]`. `Loaded` lists only files actually read in the session. [`SKILL.md`](../SKILL.md) is the authoritative workflow; this page explains it.
 
 ---
 
 ## 🧩 Architectural Subsystems
 
-### 1. In-Session Memory Engine (ADR-002)
-Maintained purely in conversational memory with zero disk writes.
-- **Long-Term Memory (LTM)**: Holds project-level invariants (e.g. Node.js + Fastify, PostgreSQL with Prisma, Redis cache, JWT auth). It resists rapid change and updates only on explicit architectural migration commands.
-- **Short-Term Memory (STM)**: Holds a rolling 2–4 turn micro-window tracking immediate task progression (e.g. proposed schema $\rightarrow$ user feedback $\rightarrow$ test suite $\rightarrow$ implementation). Automatically resets upon task conclusion.
+### 1. Project & Session Memory (ADR-002)
+- **`BACKEND.md` (durable)**: Project facts kept in the user's repository. `/backend-master init` scaffolds it with `backend-detector.py --init-doc`, which never overwrites an existing file.
+- **Long-Term Memory (LTM)**: Stack invariants held for the session; they change only on an explicit migration directive.
+- **Short-Term Memory (STM)**: The active task window, reset when the task completes or pivots. Session state is never written to disk.
 
-### 2. Multi-Framework Monorepo Router (ADR-003)
-Enables seamless work across multi-tier, polyglot architectures.
-- Dynamically maps subdirectories to framework specialists:
-  - `services/api` $\rightarrow$ Fastify (`fastify-best-practices`)
-  - `services/worker` $\rightarrow$ Go (`golang-pro`)
-  - `services/ml` $\rightarrow$ FastAPI (`fastapi-expert`)
-- Keeps framework idioms strictly isolated while coordinating inter-service protocols (gRPC, REST, Kafka).
+### 2. Deterministic Detector (`scripts/backend-detector.py`)
+Python standard library only, no network access.
+- **Anti-pattern scan**: One or more paths, or `--changed` for uncommitted work. Python uses `ast` plus patterns. Other languages use patterns over comment-stripped source, and JS/TS adds bracket matching for loops and async functions. Secret values are masked in the output.
+- **Stack detection**: `--detect-stack` maps manifests, up to two directory levels deep, to recommended sub-skills.
 
-### 3. JIT Skill Injection Engine (ADR-001, ADR-007)
-Acts as a transparent proxy for the 79 curated sub-skills in [`skills/`](../skills/):
-- **Rule of $\le 3$**: Never loads more than 3 domain skills simultaneously, preventing context bloat.
-- **Fluid Progression**: As work advances through Database $\rightarrow$ API $\rightarrow$ Queue $\rightarrow$ Docker $\rightarrow$ Testing, the orchestrator automatically rotates active STM skills without requiring manual user commands.
+### 3. Monorepo Router & JIT Skill Loading (ADR-001, ADR-003, ADR-007)
+Routes to the 85 curated sub-skills in [`skills/`](../skills/):
+- **Rule of $\le 3$**: At most three domain sub-skills per task (`test-master` is exempt during Phase 3).
+- **Directory-aware**: Each service directory maps to its own framework specialist, for example `services/api` $\rightarrow$ `fastify-best-practices` and `services/worker` $\rightarrow$ `golang-pro`.
+- **Scoping**: Sub-skills supply domain knowledge; the orchestrator's phases and gate win over any workflow a sub-skill prescribes. `security-audit` runs in Guidance or Diff review mode unless the user explicitly requests a full security audit.
 
-### 4. Mandatory Plan-Then-Execute Gate (ADR-004)
-- **Phase 1**: Context exploration, task scope classification (Spike, Bounded, Architectural), and presentation of trade-offs.
-- **Phase 2 (HARD STOP)**: Explicit halt. Zero production files are written or modified until the human engineer gives direct approval.
-- **Phase 3**: Execution via TDD or subagents, verified by automated test suites.
+### 4. Plan-Then-Execute Gate (ADR-004)
+No production file changes before user approval. `lite` asks a one-line confirmation; `full` and `ultra` require design approval.
 
-### 5. Circuit Breakers & Optimizers
-- **Graft MCP Optimizer (ADR-005)**: Token-saving codebase queries. Strictly opt-in; requires explicit user permission before downloading or installing.
-- **Ponytail YAGNI Optimizer (ADR-008)**: Enforces native framework and standard library solutions. Switches to ultra mode for hotfixes and bug repairs.
-- **Unlazy Breakthrough Breaker (ADR-006)**: Dormant by default. Activates automatically upon stall/loop detection or explicit directive, enforcing formal `GATES.md` acceptance criteria.
+### 5. Operating Modes (ADR-008, ADR-010)
+`lite` (rapid fixes), `full` (default), and `ultra` (YAGNI rules inlined in `SKILL.md`; no external skill needed).
+
+### Retired from the v1 Pipeline
+The Graft exploration step (ADR-005) and Unlazy escalation (ADR-006) are not part of the current workflow. Their ADRs remain as historical records.
 
 ---
 
@@ -110,7 +83,7 @@ Backend-Master/
 │   ├── sync-skills.ps1          # Deterministic skill mirror script
 │   ├── test-sync.ps1            # Sync & mirror regression tests
 │   └── validate_skill.py        # Cross-OS skill structure & lockfile validator
-├── skills/                      # 79 self-contained curated sub-skills
+├── skills/                      # 85 self-contained curated sub-skills
 │   ├── clean-ddd-hexagonal/
 │   ├── fastapi-expert/
 │   ├── hono-typescript/
@@ -120,7 +93,7 @@ Backend-Master/
 ├── tests/                       # Python unittest & scenario suites
 ├── package.json                 # Package metadata & npm scripts
 ├── README.md                    # Primary repository overview
-├── REFERENCES.md                # Command table & 79-skill upstream registry
+├── REFERENCES.md                # Command table, BACKEND.md template & 85-skill registry
 ├── SKILL.md                     # Root lean orchestrator router (<= 130 lines)
 └── upstream-lock.json           # Pinned upstream commit SHAs & source tracking
 ```

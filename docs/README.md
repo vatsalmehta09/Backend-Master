@@ -9,7 +9,7 @@ Welcome to the technical documentation for **`Backend-Master`**, the universal b
 1. **[System Architecture](ARCHITECTURE.md)**
    - Complete pipeline diagram and component breakdown.
    - Flow of intent classification, memory engine, skill routing, and execution gates.
-   - Monorepo directory-aware routing and circuit breaker mechanics.
+   - Monorepo directory-aware routing and sub-skill scoping.
 
 2. **[Architecture Decision Records (ADRs)](decisions/README.md)**
    - Historical and accepted technical records capturing the *why*, constraints, trade-offs, and alternatives considered for every major architectural choice:
@@ -25,7 +25,7 @@ Welcome to the technical documentation for **`Backend-Master`**, the universal b
      - [ADR-010: Action Command Palette & Three-Tier Operating Modes](decisions/ADR-010-command-palette-and-three-tier-operating-modes.md)
 
 3. **[References & Upstream Attribution](../REFERENCES.md)**
-   - Upstream repository sources, authors, licenses, and mapping of all 73 curated sub-skills.
+   - Upstream repository sources, authors, licenses, and mapping of all 85 curated sub-skills.
 
 4. **[Primary Skill Specification](../SKILL.md)**
    - Formal specification following the agentskills.io format with trigger-only frontmatter description.

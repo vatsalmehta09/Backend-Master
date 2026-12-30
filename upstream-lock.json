@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "version": "2.0.0",
-  "last_checked": "2026-11-30T16:55:00Z",
-  "total_managed_skills": 79,
+  "last_checked": "2026-12-30T08:07:39Z",
+  "total_managed_skills": 85,
   "sources": {
     "Jeffallan/claude-skills": {
       "repo": "https://github.com/Jeffallan/claude-skills.git",
-      "tracked_commit": "1be15d8064f88fc25216442406d40add8fd23b53",
+      "tracked_commit": "b93fbf264e79fdd16964494a4e4452e73de15756",
       "skills": [
         "microservices-architect",
         "backend-patterns",
@@ -36,7 +36,8 @@
         "monitoring-expert",
         "kubernetes-specialist",
         "terraform-engineer",
-        "sre-engineer"
+        "sre-engineer",
+        "typescript-pro"
       ]
     },
     "affaan-m/ecc": {
@@ -50,14 +51,14 @@
     },
     "grafana/skills": {
       "repo": "https://github.com/grafana/skills.git",
-      "tracked_commit": "1ccacf29049fde66637fe01ab93a83a772da323b",
+      "tracked_commit": "8fb72a527961f05e708f53d2a0500709e12d7970",
       "skills": [
         "k6"
       ]
     },
     "samber/developer-platform-skills": {
       "repo": "https://github.com/samber/developer-platform-skills.git",
-      "tracked_commit": "fbaac9fda4a4c9b40979864bf868cc14bed85081",
+      "tracked_commit": "0c4e206b1b5967619f9dfe47ca1a6b5e3182d0f9",
       "skills": [
         "public-grpc-api-design",
         "webhook-platform-design"
@@ -117,7 +118,7 @@
     },
     "mongodb/agent-skills": {
       "repo": "https://github.com/mongodb/agent-skills.git",
-      "tracked_commit": "c370a63b27075008a92134686b24af3817edeb00",
+      "tracked_commit": "8ac2ad547e92e29c2c4e4ceb692088a214e14967",
       "skills": [
         "mongodb-connection",
         "mongodb-query-optimizer"
@@ -125,7 +126,7 @@
     },
     "elastic/agent-skills": {
       "repo": "https://github.com/elastic/agent-skills.git",
-      "tracked_commit": "baa511126ba2dc37b52e273b52734f8e4e0d323c",
+      "tracked_commit": "3b1cc0fb81adfb3e17e4f92fa643f86793b005d4",
       "skills": [
         "elasticsearch-index-design"
       ]
@@ -177,7 +178,7 @@
     },
     "prisma/skills": {
       "repo": "https://github.com/prisma/skills.git",
-      "tracked_commit": "b4bebffd0d0c3499c3d342f69380886a28e28880",
+      "tracked_commit": "556883610f4e5e0364c810b280d0cb862666bb30",
       "skills": [
         "prisma-postgres-setup"
       ]
@@ -191,9 +192,23 @@
     },
     "stripe/ai": {
       "repo": "https://github.com/stripe/ai.git",
-      "tracked_commit": "d4b19a989bf12bdbd4d42de1f9bfd3aec56fd9da",
+      "tracked_commit": "3154ef8f493aabeb51b0a056ae5b4e27fa119eff",
       "skills": [
         "stripe-best-practices"
+      ]
+    },
+    "cloudflare/security-audit-skill": {
+      "repo": "https://github.com/cloudflare/security-audit-skill.git",
+      "tracked_commit": "0f8d276b99c3d6ad50bd37c919d8ee76f92c5ba9",
+      "skills": [
+        "security-audit"
+      ]
+    },
+    "BehiSecc/VibeSec-Skill": {
+      "repo": "https://github.com/BehiSecc/VibeSec-Skill.git",
+      "tracked_commit": "1d5b2af0cbb52fe6867df3919d0597d90f1fedf6",
+      "skills": [
+        "vibesec"
       ]
     },
     "anthropics/skills": {
@@ -210,9 +225,30 @@
         "performance-optimization",
         "auth",
         "security-and-hardening",
-        "security-audit",
-        "security-diff-scan",
-        "vibesec"
+        "security-diff-scan"
+      ]
+    },
+    "cloudflare/skills": {
+      "repo": "https://github.com/cloudflare/skills.git",
+      "tracked_commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "skills": [
+        "workers-best-practices",
+        "wrangler",
+        "durable-objects"
+      ]
+    },
+    "vercel/vercel-plugin": {
+      "repo": "https://github.com/vercel/vercel-plugin.git",
+      "tracked_commit": "91808e7066a7d1e6c495bb64e30dbee8566e9ec6",
+      "skills": [
+        "vercel-functions"
+      ]
+    },
+    "wondelai/skills": {
+      "repo": "https://github.com/wondelai/skills.git",
+      "tracked_commit": "5702729f134fbaeb290d59ef438f561826affcb1",
+      "skills": [
+        "system-design"
       ]
     }
   }

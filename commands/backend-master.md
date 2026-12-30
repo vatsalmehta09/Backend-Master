@@ -5,7 +5,7 @@ argument-hint: "[auto|analyze|active|init|audit|diagnose|profile|scaffold|schema
 
 # `/backend-master` Command Entrypoint
 
-Follow [SKILL.md](../SKILL.md) as the authoritative workflow and consult [REFERENCES.md](../REFERENCES.md) when full command tables, `BACKEND.md` templates, or the 79-skill catalog are needed.
+Follow [SKILL.md](../SKILL.md) as the authoritative workflow and consult [REFERENCES.md](../REFERENCES.md) when full command tables, `BACKEND.md` templates, or the 85-skill catalog are needed.
 
 ## Argument Dispatch (`$ARGUMENTS`)
 
@@ -18,5 +18,5 @@ Follow [SKILL.md](../SKILL.md) as the authoritative workflow and consult [REFERE
 
 ## Core Reminders
 - Read sub-skills from `skills/<name>/SKILL.md` relative to this skill root; list only actually read skills in `Loaded: [...]`.
-- Run `python scripts/backend-detector.py` for stack detection (`--detect-stack --json`) and deterministic anti-pattern scans (`--json`).
+- Run `python scripts/backend-detector.py` for stack detection (`--detect-stack --json`) deterministic anti-pattern scans (`<path ...> --json` or `--changed`), and the `BACKEND.md` scaffold (`--init-doc`).
 - Never edit or generate production code before Phase 2 user approval.

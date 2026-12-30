@@ -1,6 +1,6 @@
 # Backend-Master Reference Guide & Curated Skills Directory
 
-This document holds on-demand reference details moved out of [SKILL.md](SKILL.md) to keep core prompt loading lean: the complete command palette, session memory model (`BACKEND.md`, LTM/STM), Dynamic Polyglot Engine rules, and the full 79-skill upstream directory.
+This document holds on-demand reference details moved out of [SKILL.md](SKILL.md) to keep core prompt loading lean: the complete command palette, session memory model (`BACKEND.md`, LTM/STM), Dynamic Polyglot Engine rules, and the full 85-skill upstream directory.
 
 ---
 
@@ -14,7 +14,7 @@ This document holds on-demand reference details moved out of [SKILL.md](SKILL.md
 | `/backend-master lite` | Rapid turnaround mode with a 1-line confirmation gate before edits. | Core Orchestrator |
 | `/backend-master full` | Default production mode: clean architecture, TDD, 3-lens audit, Pre-Completion Gate. | Core Orchestrator |
 | `/backend-master ultra` | YAGNI extremist: delete dead code, strip wrappers, stdlib-first, refuse premature queues/caches. | Inlined YAGNI Rules |
-| `/backend-master init` | Runs `python scripts/backend-detector.py . --detect-stack --json` and writes durable `BACKEND.md`. | Core Orchestrator |
+| `/backend-master init` | Runs `python scripts/backend-detector.py . --init-doc` to scaffold `BACKEND.md` (never overwrites), then fills its TODOs from the repo. | Core Orchestrator |
 | `/backend-master audit [target]` | Deterministic `backend-detector.py --json` + 3-lens LLM review reporting confidence ≥ 80 findings only. | `owasp-top-10-testing`, `security-audit`, `database-optimizer` |
 | `/backend-master diagnose [target]` | Root-cause bugs, crashes, or failing tests via stack traces, logs, and fault isolation. | Framework specialists, `observability-and-instrumentation` |
 | `/backend-master profile [target]` | Latency & query profiling (`EXPLAIN ANALYZE`), CPU hotspots, connection pool contention. | `database-optimizer`, `postgres-pro`, `performance-optimization` |
@@ -37,11 +37,54 @@ This document holds on-demand reference details moved out of [SKILL.md](SKILL.md
 ## 🧠 Session Memory (`BACKEND.md`, LTM & STM)
 
 1. **Durable Project Truth (`BACKEND.md` via `/backend-master init`):**
-   - Run `python scripts/backend-detector.py . --detect-stack --json` and inspect existing configs/migrations.
+   - Run `python scripts/backend-detector.py . --init-doc`, then inspect existing configs/migrations to replace every TODO. If `BACKEND.md` exists, update it in place. Without Python, copy the template below.
    - Record **Tech Stack Invariants** (languages, frameworks, package managers), **Data Layer** (DB engines, ORM, migration path, pool limits), **Auth Strategy** (JWT/OIDC/session/RBAC), and **Messaging/Caching** (Redis, BullMQ, Celery, Kafka, RabbitMQ).
 2. **In-Session LTM & STM:**
    - **LTM (High Inertia):** Anchors stack invariants for the session; mutates only on explicit migration directives.
    - **STM (Low Inertia):** Tracks the active task window (proposal → feedback → approval → TDD → verification) and resets on task completion or pivot.
+
+### `BACKEND.md` Template
+
+```markdown
+# BACKEND.md
+
+Durable backend facts for this repository. Replace every TODO; delete lines that do not apply.
+
+## Tech Stack Invariants
+- **Languages:** {languages}
+- **Frameworks:** {frameworks}
+- **Manifests:** {manifests}
+- **Commands (test / lint / run):** TODO
+
+## Data Layer
+- **Engines & ORM:** TODO
+- **Migration path & tool:** TODO
+- **Pool limits & timeouts:** TODO
+
+## Auth Strategy
+- **Authentication (JWT / OIDC / session):** TODO
+- **Authorization (RBAC / RLS / tenancy):** TODO
+
+## Messaging & Caching
+- **Queues, workflows, webhooks:** TODO
+- **Cache & invalidation:** TODO
+
+## Conventions & Boundaries
+- **Layering / module ownership:** TODO
+- **Error envelope (RFC 7807) & logging:** TODO
+- **Never touch without approval:** TODO
+```
+
+### Detector Modes (`scripts/backend-detector.py`)
+
+| Invocation | Result |
+|---|---|
+| `<path> [<path> ...] [--json]` | Scan files/directories for `BM001`–`BM007`. Exit `0` clean, `1` findings or missing path. |
+| `<project> --changed [--json]` | Scan only files that differ from `HEAD` or are untracked. Exit `2` if git cannot list them. |
+| `<project> --detect-stack [--json]` | Languages, frameworks, recommended sub-skills. |
+| `<project> --init-doc` | Write `BACKEND.md` from the detected stack; exit `1` if it exists. |
+
+Findings are pattern-based leads: confirm each against the code. `SELECT *` by primary key (`id`/`uuid`) counts as bounded.
 
 ---
 
@@ -54,15 +97,16 @@ When working in stacks without a dedicated sub-skill (e.g., **Elixir/Phoenix**, 
 
 ---
 
-## 📚 Complete Index of All 79 Curated Sub-Skills
+## 📚 Complete Index of All 85 Curated Sub-Skills
 
-### 1. Core Architecture & System Design (4 Skills)
+### 1. Core Architecture & System Design (5 Skills)
 | Skill | Upstream Author | GitHub Source | Install Command |
 |---|---|---|---|
 | **`clean-ddd-hexagonal`** | Anthropics / Community | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/clean-ddd-hexagonal) | `npx skills add anthropics/skills@clean-ddd-hexagonal` |
 | **`backend-patterns`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/backend-patterns) | `npx skills add jeffallan/claude-skills@backend-patterns` |
 | **`architecture-patterns`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/architecture-patterns) | `npx skills add jeffallan/claude-skills@architecture-patterns` |
 | **`microservices-architect`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/microservices-architect) | `npx skills add jeffallan/claude-skills@microservices-architect` |
+| **`system-design`** | [Wondel.ai](https://github.com/wondelai) | [wondelai/skills](https://github.com/wondelai/skills/tree/main/system-design) | `npx skills add wondelai/skills@system-design` |
 
 ### 2. API Design, Web Protocols & Inter-Service IPC (7 Skills)
 | Skill | Upstream Author | GitHub Source | Install Command |
@@ -93,7 +137,7 @@ When working in stacks without a dedicated sub-skill (e.g., **Elixir/Phoenix**, 
 | **`runtime-cache`** | [Vercel Labs](https://github.com/vercel-labs) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/main/skills/runtime-cache) | `npx skills add vercel-labs/agent-skills@runtime-cache` |
 | **`vercel-storage`** | [Vercel Labs](https://github.com/vercel-labs) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/main/skills/vercel-storage) | `npx skills add vercel-labs/agent-skills@vercel-storage` |
 
-### 4. Language & Framework Specialists (17 Skills)
+### 4. Language & Framework Specialists (18 Skills)
 | Skill | Upstream Author | GitHub Source | Install Command |
 |---|---|---|---|
 | **`python-pro`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/python-pro) | `npx skills add jeffallan/claude-skills@python-pro` |
@@ -106,6 +150,7 @@ When working in stacks without a dedicated sub-skill (e.g., **Elixir/Phoenix**, 
 | **`nodejs-backend-patterns`** | [W.S. Hobson](https://github.com/wshobson) | [wshobson/agents](https://github.com/wshobson/agents/tree/main/skills/nodejs-backend-patterns) | `npx skills add wshobson/agents@nodejs-backend-patterns` |
 | **`fastify-best-practices`** | [Matteo Collina](https://github.com/mcollina) | [mcollina/skills](https://github.com/mcollina/skills/tree/main/fastify-best-practices) | `npx skills add mcollina/skills@fastify-best-practices` |
 | **`micro`** | [Vercel](https://github.com/vercel) | [vercel/micro](https://github.com/vercel/micro) | `npx skills add vercel-labs/agent-skills@micro` |
+| **`typescript-pro`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/plugin/skills/typescript-pro) | `npx skills add jeffallan/claude-skills@typescript-pro` |
 | **`golang-pro`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/golang-pro) | `npx skills add jeffallan/claude-skills@golang-pro` |
 | **`rust-engineer`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/rust-engineer) | `npx skills add jeffallan/claude-skills@rust-engineer` |
 | **`spring-boot-engineer`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/spring-boot-engineer) | `npx skills add jeffallan/claude-skills@spring-boot-engineer` |
@@ -131,7 +176,7 @@ When working in stacks without a dedicated sub-skill (e.g., **Elixir/Phoenix**, 
 | **`ai-gateway`** | [Vercel Labs](https://github.com/vercel-labs) | [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills/tree/main/skills/ai-gateway) | `npx skills add vercel-labs/agent-skills@ai-gateway` |
 | **`stripe-best-practices`** | [Stripe](https://github.com/stripe) | [stripe/ai](https://github.com/stripe/ai) | `npx skills add stripe/ai@stripe-best-practices` |
 
-### 6. Production Readiness, Containerization, Cloud & DevOps (13 Skills)
+### 6. Production Readiness, Containerization, Cloud & DevOps (17 Skills)
 | Skill | Upstream Author | GitHub Source | Install Command |
 |---|---|---|---|
 | **`devops-engineer`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/devops-engineer) | `npx skills add jeffallan/claude-skills@devops-engineer` |
@@ -147,6 +192,10 @@ When working in stacks without a dedicated sub-skill (e.g., **Elixir/Phoenix**, 
 | **`kubernetes-specialist`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/kubernetes-specialist) | `npx skills add jeffallan/claude-skills@kubernetes-specialist` |
 | **`terraform-engineer`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/terraform-engineer) | `npx skills add jeffallan/claude-skills@terraform-engineer` |
 | **`sre-engineer`** | [Jeff Allan](https://github.com/Jeffallan) | [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills/tree/main/skills/sre-engineer) | `npx skills add jeffallan/claude-skills@sre-engineer` |
+| **`workers-best-practices`** | [Cloudflare](https://github.com/cloudflare) | [cloudflare/skills](https://github.com/cloudflare/skills/tree/main/skills/workers-best-practices) | `npx skills add cloudflare/skills@workers-best-practices` |
+| **`wrangler`** | [Cloudflare](https://github.com/cloudflare) | [cloudflare/skills](https://github.com/cloudflare/skills/tree/main/skills/wrangler) | `npx skills add cloudflare/skills@wrangler` |
+| **`durable-objects`** | [Cloudflare](https://github.com/cloudflare) | [cloudflare/skills](https://github.com/cloudflare/skills/tree/main/skills/durable-objects) | `npx skills add cloudflare/skills@durable-objects` |
+| **`vercel-functions`** | [Vercel](https://github.com/vercel) | [vercel/vercel-plugin](https://github.com/vercel/vercel-plugin/tree/main/skills/vercel-functions) | `npx skills add vercel/vercel-plugin@vercel-functions` |
 
 ### 7. Testing, Load Profiling & QA (3 Skills)
 | Skill | Upstream Author | GitHub Source | Install Command |
@@ -161,11 +210,11 @@ When working in stacks without a dedicated sub-skill (e.g., **Elixir/Phoenix**, 
 | **`auth-implementation-patterns`** | [W.S. Hobson](https://github.com/wshobson) | [wshobson/agents](https://github.com/wshobson/agents/tree/main/skills/auth-implementation-patterns) | `npx skills add wshobson/agents@auth-implementation-patterns` |
 | **`auth`** | Anthropics / Community | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/auth) | `npx skills add anthropics/skills@auth` |
 | **`security-and-hardening`** | Anthropics / Community | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/security-and-hardening) | `npx skills add anthropics/skills@security-and-hardening` |
-| **`security-audit`** | Anthropics / Community | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/security-audit) | `npx skills add anthropics/skills@security-audit` |
+| **`security-audit`** | Cloudflare / Community | [cloudflare/security-audit-skill](https://github.com/cloudflare/security-audit-skill) | `npx skills add cloudflare/security-audit-skill@security-audit` |
 | **`security-diff-scan`** | Anthropics / Community | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/security-diff-scan) | `npx skills add anthropics/skills@security-diff-scan` |
 | **`owasp-top-10-testing`** | [Strix Security](https://github.com/usestrix) | [usestrix/strix](https://github.com/usestrix/strix/tree/main/skills/owasp-top-10-testing) | `npx skills add usestrix/strix@owasp-top-10-testing` |
 | **`api-security-testing`** | [Strix Security](https://github.com/usestrix) | [usestrix/strix](https://github.com/usestrix/strix/tree/main/skills/api-security-testing) | `npx skills add usestrix/strix@api-security-testing` |
-| **`vibesec`** | Anthropics / Community | [anthropics/skills](https://github.com/anthropics/skills/tree/main/skills/vibesec) | `npx skills add anthropics/skills@vibesec` |
+| **`vibesec`** | [BehiSecc](https://github.com/BehiSecc) | [BehiSecc/VibeSec-Skill](https://github.com/BehiSecc/VibeSec-Skill) | `npx skills add BehiSecc/VibeSec-Skill@vibesec` |
 
 ---
 

@@ -43,7 +43,7 @@ class TestToolingAndWorkflows(unittest.TestCase):
             self.assertTrue((target / "commands" / "backend-master.md").exists())
             self.assertTrue((target / "scripts" / "backend-detector.py").exists())
             skill_dirs = [d for d in (target / "skills").iterdir() if d.is_dir()]
-            self.assertEqual(len(skill_dirs), 79)
+            self.assertEqual(len(skill_dirs), 85)
 
     def test_github_workflows_valid_yaml_and_requirements(self):
         ci_text = (REPO_ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
