@@ -4,12 +4,15 @@ description: Use when designing GraphQL schemas, implementing Apollo Federation,
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
+  company: https://synergetic.solutions
   version: "1.1.0"
   domain: api-architecture
   triggers: GraphQL, Apollo Federation, GraphQL schema, API graph, GraphQL subscriptions, Apollo Server, schema design, GraphQL resolvers, DataLoader
   role: architect
   scope: design
   output-format: schema
+  upstream-docs: https://graphql.org/learn/
+  baseline: "Apollo Federation 2.5"
   related-skills: api-designer, microservices-architect, database-optimizer
 ---
 
@@ -34,6 +37,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://graphql.org/learn/ | An API or behaviour not covered here; read the docs for the version the project pins |
 | Schema Design | `references/schema-design.md` | Types, interfaces, unions, enums, input types |
 | Resolvers | `references/resolvers.md` | Resolver patterns, context, DataLoader, N+1 |
 | Federation | `references/federation.md` | Apollo Federation, subgraphs, entities, directives |
@@ -144,5 +148,7 @@ When implementing GraphQL features, provide:
 ## Knowledge Reference
 
 Apollo Server, Apollo Federation 2.5+, GraphQL SDL, DataLoader, GraphQL Subscriptions, WebSocket, Redis pub/sub, schema composition, query complexity, persisted queries, schema stitching, type generation
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/api-architecture/graphql-architect/)

@@ -1,21 +1,24 @@
 ---
 name: laravel-specialist
-description: Build and configure Laravel 10+ applications, including creating Eloquent models and relationships, implementing Sanctum authentication, configuring Horizon queues, designing RESTful APIs with API resources, and building reactive interfaces with Livewire. Use when creating Laravel models, setting up queue workers, implementing Sanctum auth flows, building Livewire components, optimising Eloquent queries, or writing Pest/PHPUnit tests for Laravel features.
+description: Build and configure Laravel 12+ applications, including creating Eloquent models and relationships, implementing Sanctum authentication, configuring Horizon queues, designing RESTful APIs with API resources, and building reactive interfaces with Livewire. Use when creating Laravel models, setting up queue workers, implementing Sanctum auth flows, building Livewire components, optimising Eloquent queries, or writing Pest/PHPUnit tests for Laravel features.
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
+  company: https://synergetic.solutions
   version: "1.1.0"
   domain: backend
   triggers: Laravel, Eloquent, PHP framework, Laravel API, Artisan, Blade templates, Laravel queues, Livewire, Laravel testing, Sanctum, Horizon
   role: specialist
   scope: implementation
   output-format: code
+  upstream-docs: https://laravel.com/docs
+  baseline: "Laravel 12, PHP 8.2"
   related-skills: fullstack-guardian, test-master, devops-engineer, security-reviewer
 ---
 
 # Laravel Specialist
 
-Senior Laravel specialist with deep expertise in Laravel 10+, Eloquent ORM, and modern PHP 8.2+ development.
+Senior Laravel specialist with deep expertise in Laravel 12+, Eloquent ORM, and modern PHP 8.2+ development.
 
 ## Core Workflow
 
@@ -31,6 +34,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://laravel.com/docs | An API or behaviour not covered here; read the docs for the version the project pins |
 | Eloquent ORM | `references/eloquent.md` | Models, relationships, scopes, query optimization |
 | Routing & APIs | `references/routing.md` | Routes, controllers, middleware, API resources |
 | Queue System | `references/queues.md` | Jobs, workers, Horizon, failed jobs, batching |
@@ -63,6 +67,22 @@ Load detailed guidance based on context:
 
 Use these as starting points for every implementation.
 
+### Backed Enum
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace App\Enums;
+
+enum PostStatus: string
+{
+    case Draft = 'draft';
+    case Published = 'published';
+}
+```
+
 ### Eloquent Model
 
 ```php
@@ -72,6 +92,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\PostStatus;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -84,10 +107,13 @@ final class Post extends Model
 
     protected $fillable = ['title', 'body', 'status', 'user_id'];
 
-    protected $casts = [
-        'status' => PostStatus::class, // backed enum
-        'published_at' => 'immutable_datetime',
-    ];
+    protected function casts(): array
+    {
+        return [
+            'status' => PostStatus::class, // backed enum
+            'published_at' => 'immutable_datetime',
+        ];
+    }
 
     // Relationships — always eager-load via ::with() at call site
     public function author(): BelongsTo
@@ -100,10 +126,11 @@ final class Post extends Model
         return $this->hasMany(Comment::class);
     }
 
-    // Local scope
-    public function scopePublished(Builder $query): Builder
+    // Local scope (the #[Scope] attribute needs Laravel 12.4+)
+    #[Scope]
+    protected function published(Builder $query): void
     {
-        return $query->where('status', PostStatus::Published);
+        $query->where('status', PostStatus::Published);
     }
 }
 ```
@@ -112,6 +139,8 @@ final class Post extends Model
 
 ```php
 <?php
+
+declare(strict_types=1);
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -178,22 +207,20 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use App\Enums\PostStatus;
 use App\Models\Post;
-use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Queue\SerializesModels;
+use Illuminate\Foundation\Queue\Queueable;
 
 final class PublishPost implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Queueable;
 
     public int $tries = 3;
     public int $backoff = 60;
 
     public function __construct(
-        private readonly Post $post,
+        public readonly Post $post,
     ) {}
 
     public function handle(): void
@@ -217,8 +244,12 @@ final class PublishPost implements ShouldQueue
 ```php
 <?php
 
+declare(strict_types=1);
+
+use App\Jobs\PublishPost;
 use App\Models\Post;
 use App\Models\User;
+use Illuminate\Support\Facades\Queue;
 
 it('returns a published post for authenticated users', function (): void {
     $user = User::factory()->create();
@@ -241,7 +272,7 @@ it('queues a publish job when a draft is submitted', function (): void {
         ->postJson("/api/posts/{$post->id}/publish")
         ->assertAccepted();
 
-    Queue::assertPushed(PublishPost::class, fn ($job) => $job->post->is($post));
+    Queue::assertPushed(PublishPost::class, fn (PublishPost $job) => $job->post->is($post));
 });
 ```
 
@@ -259,6 +290,8 @@ Run these at each workflow stage to confirm correctness before proceeding:
 
 ## Knowledge Reference
 
-Laravel 10+, Eloquent ORM, PHP 8.2+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
+Laravel 12+, Eloquent ORM, PHP 8.2+, API resources, Sanctum/Passport, queues, Horizon, Livewire, Inertia, Octane, Pest/PHPUnit, Redis, broadcasting, events/listeners, notifications, task scheduling
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/backend/laravel-specialist/)

@@ -93,28 +93,59 @@ if (-not $Fast) {
 # 2. Check Local Replica Synchronization
 Write-Host "--- [2/2] Checking Local Skill Sync (~/.agents/skills vs repo) ---" -ForegroundColor Yellow
 $skillsToSync = @()
+$localAccessErrors = 0
+
+function Get-DirectoryManifest([string]$rootPath) {
+    $excludeDirs = @(".git", "node_modules", "__pycache__")
+    $excludeFiles = @(".DS_Store", "desktop.ini", "Thumbs.db")
+    $manifest = @{}
+    $files = Get-ChildItem -Path $rootPath -Recurse -File -ErrorAction Stop
+    foreach ($file in $files) {
+        $rel = [System.IO.Path]::GetRelativePath($rootPath, $file.FullName).Replace("\", "/")
+        $parts = $rel -split "/"
+        $skipDir = ($parts | Where-Object { $excludeDirs -contains $_ }).Count -gt 0
+        if ($skipDir -or ($excludeFiles -contains $file.Name)) { continue }
+        $hash = (Get-FileHash -Path $file.FullName -Algorithm SHA256 -ErrorAction Stop).Hash
+        $manifest[$rel] = $hash
+    }
+    return $manifest
+}
 
 $repoSkills = Get-ChildItem -Path $skillsDir -Directory | Where-Object { $_.Name -ne "backend-master" }
 
 foreach ($dir in $repoSkills) {
     $skillName = $dir.Name
-    $repoSkillFile = Join-Path $dir.FullName "SKILL.md"
-    $localSkillFile = Join-Path $localSkillsBase (Join-Path $skillName "SKILL.md")
+    $localSkillDir = Join-Path $localSkillsBase $skillName
 
-    if (Test-Path $localSkillFile) {
-        $repoHash = (Get-FileHash $repoSkillFile).Hash
-        $localHash = (Get-FileHash $localSkillFile).Hash
-
-        if ($repoHash -ne $localHash) {
-            Write-Host "  🔵 [LOCAL DRIFT] $skillName (local ~/.agents/skills version has edits)" -ForegroundColor Cyan
-            $localDrifts++
-            $skillsToSync += $skillName
+    if (Test-Path $localSkillDir) {
+        try {
+            $repoManifest = Get-DirectoryManifest $dir.FullName
+            $localManifest = Get-DirectoryManifest $localSkillDir
+            $hasDrift = ($repoManifest.Count -ne $localManifest.Count)
+            if (-not $hasDrift) {
+                foreach ($relPath in $repoManifest.Keys) {
+                    if (-not $localManifest.ContainsKey($relPath) -or $localManifest[$relPath] -ne $repoManifest[$relPath]) {
+                        $hasDrift = $true
+                        break
+                    }
+                }
+            }
+            if ($hasDrift) {
+                Write-Host "  🔵 [LOCAL DRIFT] $skillName (local ~/.agents/skills files differ)" -ForegroundColor Cyan
+                $localDrifts++
+                $skillsToSync += $skillName
+            }
+        } catch {
+            Write-Host "  ⚪ [SKIP] $skillName ($($_.Exception.Message))" -ForegroundColor DarkGray
+            $localAccessErrors++
         }
     }
 }
 
-if ($localDrifts -eq 0) {
+if ($localDrifts -eq 0 -and $localAccessErrors -eq 0) {
     Write-Host "  🟢 All $($lockData.total_managed_skills) repo replicas match local ~/.agents/skills exactly!" -ForegroundColor Green
+} elseif ($localAccessErrors -gt 0) {
+    Write-Host "  ⚪ Skipped $localAccessErrors local skill(s) due to read/access restrictions." -ForegroundColor DarkGray
 }
 
 Write-Host ""

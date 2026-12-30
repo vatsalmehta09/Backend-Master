@@ -4,12 +4,15 @@ description: Use when optimizing PostgreSQL queries, configuring replication, or
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
+  company: https://synergetic.solutions
   version: "1.1.0"
   domain: infrastructure
   triggers: PostgreSQL, Postgres, EXPLAIN ANALYZE, pg_stat, JSONB, streaming replication, logical replication, VACUUM, PostGIS, pgvector
   role: specialist
   scope: implementation
   output-format: code
+  upstream-docs: https://www.postgresql.org/docs/current/
+  baseline: "PostgreSQL 12"
   related-skills: database-optimizer, devops-engineer, sre-engineer
 ---
 
@@ -69,6 +72,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://www.postgresql.org/docs/current/ | An API or behaviour not covered here; read the docs for the version the project pins |
 | Performance | `references/performance.md` | EXPLAIN ANALYZE, indexes, statistics, query tuning |
 | JSONB | `references/jsonb.md` | JSONB operators, indexing, GIN indexes, containment |
 | Extensions | `references/extensions.md` | PostGIS, pg_trgm, pgvector, uuid-ossp, pg_stat_statements |
@@ -150,5 +154,7 @@ When implementing PostgreSQL solutions, provide:
 ## Knowledge Reference
 
 PostgreSQL 12-16, EXPLAIN ANALYZE, B-tree/GIN/GiST/BRIN indexes, JSONB operators, streaming replication, logical replication, VACUUM/ANALYZE, pg_stat views, PostGIS, pgvector, pg_trgm, WAL archiving, PITR
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/infrastructure/postgres-pro/)

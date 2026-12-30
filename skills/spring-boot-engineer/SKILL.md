@@ -4,12 +4,15 @@ description: Generates Spring Boot 3.x configurations, creates REST controllers,
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
+  company: https://synergetic.solutions
   version: "1.1.0"
   domain: backend
   triggers: Spring Boot, Spring Framework, Spring Cloud, Spring Security, Spring Data JPA, Spring WebFlux, Microservices Java, Java REST API, Reactive Java
   role: specialist
   scope: implementation
   output-format: code
+  upstream-docs: https://docs.spring.io/spring-boot/
+  baseline: "Spring Boot 3.x, Spring Security 6"
   related-skills: java-architect, database-optimizer, microservices-architect, devops-engineer
 ---
 
@@ -30,6 +33,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://docs.spring.io/spring-boot/ | An API or behaviour not covered here; read the docs for the version the project pins |
 | Web Layer | `references/web.md` | Controllers, REST APIs, validation, exception handling |
 | Data Access | `references/data.md` | Spring Data JPA, repositories, transactions, projections |
 | Security | `references/security.md` | Spring Security 6, OAuth2, JWT, method security |
@@ -193,5 +197,7 @@ class ProductControllerTest {
 - Store secrets or credentials in `application.properties`/`application.yml`
 - Hardcode URLs, credentials, or environment-specific values
 - Use deprecated Spring Boot 2.x patterns (e.g., `WebSecurityConfigurerAdapter`)
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/backend/spring-boot-engineer/)

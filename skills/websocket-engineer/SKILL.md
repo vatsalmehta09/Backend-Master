@@ -4,7 +4,8 @@ description: Use when building real-time communication systems with WebSockets o
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
-  version: "1.1.0"
+  company: https://synergetic.solutions
+  version: "1.1.1"
   domain: api-architecture
   triggers: WebSocket, Socket.IO, real-time communication, bidirectional messaging, pub/sub, server push, live updates, chat systems, presence tracking
   role: specialist
@@ -17,12 +18,11 @@ metadata:
 
 ## Core Workflow
 
-1. **Analyze requirements** — Identify connection scale, message volume, latency needs
-2. **Design architecture** — Plan clustering, pub/sub, state management, failover
-3. **Implement** — Build WebSocket server with authentication, rooms, events
-4. **Validate locally** — Test connection handling, auth, and room behavior before scaling (e.g., `npx wscat -c ws://localhost:3000`); confirm auth rejection on missing/invalid tokens, room join/leave events, and message delivery
-5. **Scale** — Verify Redis connection and pub/sub round-trip before enabling the adapter; configure sticky sessions and confirm with test connections across multiple instances; set up load balancing
-6. **Monitor** — Track connections, latency, throughput, error rates; add alerts for connection-count spikes and error-rate thresholds
+1. **Analyze and design** — Identify connection scale, message volume, and latency needs; plan clustering, pub/sub, state management, and failover
+2. **Implement** — Build WebSocket server with authentication, rooms, events
+3. **Validate locally** — Test connection handling, auth, and room behavior before scaling (e.g., `npx wscat -c ws://localhost:3000`); confirm auth rejection on missing/invalid tokens, room join/leave events, and message delivery
+4. **Scale** — Verify Redis connection and pub/sub round-trip before enabling the adapter; configure sticky sessions and confirm with test connections across multiple instances; set up load balancing
+5. **Monitor** — Track connections, latency, throughput, error rates; add alerts for connection-count spikes and error-rate thresholds
 
 ## Reference Guide
 
@@ -166,5 +166,7 @@ When implementing WebSocket features, provide:
 ## Knowledge Reference
 
 Socket.IO, ws, uWebSockets.js, Redis adapter, sticky sessions, nginx WebSocket proxy, JWT over WebSocket, rooms/namespaces, acknowledgments, binary data, compression, heartbeat, backpressure, horizontal pod autoscaling
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/api-architecture/websocket-engineer/)

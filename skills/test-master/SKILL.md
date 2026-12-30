@@ -4,13 +4,14 @@ description: Generates test files, creates mocking strategies, analyzes code cov
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
+  company: https://synergetic.solutions
   version: "1.1.1"
   domain: quality
   triggers: test, testing, QA, unit test, integration test, E2E, coverage, performance test, security test, regression, test strategy, test automation, test framework, quality metrics, defect, exploratory, usability, accessibility, localization, manual testing, shift-left, quality gate, flaky test, test maintenance
   role: specialist
   scope: testing
   output-format: report
-  related-skills: fullstack-guardian, playwright-expert, devops-engineer, debugging-wizard, code-reviewer, feature-forge
+  related-skills: fullstack-guardian, playwright-expert, devops-engineer, debugging-wizard, code-reviewer, feature-forge, playwright-recording-processor
 ---
 
 # Test Master
@@ -70,14 +71,14 @@ Load detailed guidance based on context:
 
 ## Constraints
 
-**MUST DO**
+### MUST DO
 - Test happy paths AND error/edge cases (e.g., empty input, null, boundary values)
 - Mock external dependencies — never call real APIs or databases in unit tests
 - Use meaningful `it('…')` descriptions that read as plain-English specifications
 - Assert specific outcomes (`expect(result).toBe(90)`), not just truthiness
 - Run tests in CI/CD; document and remediate coverage gaps
 
-**MUST NOT**
+### MUST NOT DO
 - Skip error-path testing (e.g., don't test only the success branch of a try/catch)
 - Use production data in tests — use fixtures or factories instead
 - Create order-dependent tests — each test must be independently runnable
@@ -92,5 +93,7 @@ When creating test plans, provide:
 3. Coverage analysis
 4. Findings with severity (Critical/High/Medium/Low)
 5. Specific fix recommendations
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/quality/test-master/)

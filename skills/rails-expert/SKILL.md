@@ -4,12 +4,15 @@ description: Rails 7+ specialist that optimizes Active Record queries with inclu
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
+  company: https://synergetic.solutions
   version: "1.1.0"
   domain: backend
   triggers: Rails, Ruby on Rails, Hotwire, Turbo Frames, Turbo Streams, Action Cable, Active Record, Sidekiq, RSpec Rails
   role: specialist
   scope: implementation
   output-format: code
+  upstream-docs: https://guides.rubyonrails.org/
+  baseline: "Rails 7"
   related-skills: fullstack-guardian, database-optimizer
 ---
 
@@ -33,6 +36,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://guides.rubyonrails.org/ | An API or behaviour not covered here; read the docs for the version the project pins |
 | Hotwire/Turbo | `references/hotwire-turbo.md` | Turbo Frames, Streams, Stimulus controllers |
 | Active Record | `references/active-record.md` | Models, associations, queries, performance |
 | Background Jobs | `references/background-jobs.md` | Sidekiq, job design, queues, error handling |
@@ -152,5 +156,7 @@ When implementing Rails features, provide:
 4. View files or Hotwire setup
 5. Spec files for models and requests
 6. Brief explanation of architectural decisions
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/backend/rails-expert/)

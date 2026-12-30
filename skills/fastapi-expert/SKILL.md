@@ -4,13 +4,16 @@ description: "Use when building high-performance async Python APIs with FastAPI 
 license: MIT
 metadata:
   author: https://github.com/Jeffallan
+  company: https://synergetic.solutions
   version: "1.1.0"
   domain: backend
   triggers: FastAPI, Pydantic, async Python, Python API, REST API Python, SQLAlchemy async, JWT authentication, OpenAPI, Swagger Python
   role: specialist
   scope: implementation
   output-format: code
-  related-skills: fullstack-guardian, django-expert, test-master
+  upstream-docs: https://fastapi.tiangolo.com/
+  baseline: "FastAPI 0.165, Pydantic V2"
+  related-skills: fullstack-guardian, django-expert, test-master, flask-expert, legacy-modernizer
 ---
 
 # FastAPI Expert
@@ -118,7 +121,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from typing import Annotated
 
-SECRET_KEY = "read-from-env"  # use os.environ / settings
+SECRET_KEY = "<jwt-secret>"  # use os.environ / settings
 ALGORITHM = "HS256"
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/token")
 
@@ -145,6 +148,7 @@ Load detailed guidance based on context:
 
 | Topic | Reference | Load When |
 |-------|-----------|-----------|
+| Official docs | https://fastapi.tiangolo.com/ | An API or behaviour not covered here; read the docs for the version the project pins |
 | Pydantic V2 | `references/pydantic-v2.md` | Creating schemas, validation, model_config |
 | SQLAlchemy | `references/async-sqlalchemy.md` | Async database, models, CRUD operations |
 | Endpoints | `references/endpoints-routing.md` | APIRouter, dependencies, routing |
@@ -183,5 +187,7 @@ When implementing FastAPI features, provide:
 ## Knowledge Reference
 
 FastAPI, Pydantic V2, async SQLAlchemy, Alembic migrations, JWT/OAuth2, pytest-asyncio, httpx, BackgroundTasks, WebSockets, dependency injection, OpenAPI/Swagger
+
+Maintained by [@jeffallan](https://github.com/jeffallan), Principal Consultant at [Synergetic Solutions](https://synergetic.solutions)
 
 [Documentation](https://jeffallan.github.io/claude-skills/skills/backend/fastapi-expert/)
