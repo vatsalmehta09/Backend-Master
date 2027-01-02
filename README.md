@@ -186,4 +186,4 @@ python scripts/deploy_local.py --all-harnesses  # Windows (+ Claude Code, Cursor
 - **License**: MIT License.
 - **Maintainer**: [Vatsal Mehta](https://github.com/vatsalmehta09).
 
-Last updated: 2027-01-01
+Last updated: 2027-01-02
